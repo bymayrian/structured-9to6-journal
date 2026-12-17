@@ -813,6 +813,7 @@
         <p class="text-[11.5px] tracking-wide mt-1.5 flex items-center gap-1.5 flex-wrap" style="color:var(--coral-sub-ink);">
           <span>07:30 起 · 00:00 睡 · 每日低损耗手帐</span>
           <span id="skinNameBadge" class="opacity-80"></span>
+          <span id="syncStatusBadge" class="hidden text-[10.5px] px-1.5 py-0.5 rounded-full bg-white/55 opacity-90"></span>
         </p>
       </div>
 
@@ -1251,7 +1252,28 @@
           battery: "full",
           eveningPlan: "",
           checked: {},
-          skinMonth: null // null 表示自动跟随当前日历月份（1-12）
+          skinMonth: null, // null 表示自动跟随当前日历月份（1-12）
+          updatedAt: 0
+        };
+      }
+
+      function normalizeState(parsed) {
+        if (!parsed || typeof parsed !== "object") return getDefaultState();
+        const skinMonth =
+          typeof parsed.skinMonth === "number" && parsed.skinMonth >= 1 && parsed.skinMonth <= 12
+            ? parsed.skinMonth
+            : null;
+        return {
+          mainTask: typeof parsed.mainTask === "string" ? parsed.mainTask.slice(0, 120) : "",
+          mantraIndex:
+            typeof parsed.mantraIndex === "number" && parsed.mantraIndex >= 0
+              ? parsed.mantraIndex % MANTRAS.length
+              : 0,
+          battery: BATTERY_MODES[parsed.battery] ? parsed.battery : "full",
+          eveningPlan: typeof parsed.eveningPlan === "string" ? parsed.eveningPlan.slice(0, 120) : "",
+          checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
+          skinMonth,
+          updatedAt: typeof parsed.updatedAt === "number" && parsed.updatedAt > 0 ? parsed.updatedAt : 0
         };
       }
 
@@ -1259,35 +1281,105 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return getDefaultState();
-          const parsed = JSON.parse(raw);
-          const skinMonth =
-            typeof parsed.skinMonth === "number" && parsed.skinMonth >= 1 && parsed.skinMonth <= 12
-              ? parsed.skinMonth
-              : null;
-          return {
-            mainTask: typeof parsed.mainTask === "string" ? parsed.mainTask : "",
-            mantraIndex:
-              typeof parsed.mantraIndex === "number" && parsed.mantraIndex >= 0
-                ? parsed.mantraIndex % MANTRAS.length
-                : 0,
-            battery: BATTERY_MODES[parsed.battery] ? parsed.battery : "full",
-            eveningPlan: typeof parsed.eveningPlan === "string" ? parsed.eveningPlan : "",
-            checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
-            skinMonth
-          };
+          return normalizeState(JSON.parse(raw));
         } catch (err) {
           return getDefaultState();
         }
       }
 
       let state = loadState();
+      const CLOUD_SYNC_ENABLED = location.protocol === "https:" && location.hostname.endsWith(".workers.dev");
+      let cloudPushTimer = null;
+      let pendingCloudPush = false;
 
-      function saveState() {
+      function setSyncStatus(text) {
+        const el = document.getElementById("syncStatusBadge");
+        if (!el || !CLOUD_SYNC_ENABLED) return;
+        if (!text) {
+          el.classList.add("hidden");
+          return;
+        }
+        el.textContent = text;
+        el.classList.remove("hidden");
+      }
+
+      async function pushStateToCloud() {
+        if (!CLOUD_SYNC_ENABLED) return;
+        setSyncStatus("同步中...");
+        try {
+          const res = await fetch("/api/state", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            cache: "no-store",
+            body: JSON.stringify(state)
+          });
+          if (!res.ok) throw new Error("sync failed");
+          pendingCloudPush = false;
+          setSyncStatus("云端已同步");
+        } catch (_) {
+          pendingCloudPush = true;
+          setSyncStatus("本地已存 · 待同步");
+        }
+      }
+
+      function scheduleCloudPush(immediate) {
+        if (!CLOUD_SYNC_ENABLED) return;
+        clearTimeout(cloudPushTimer);
+        if (immediate) {
+          pushStateToCloud();
+        } else {
+          setSyncStatus("同步中...");
+          cloudPushTimer = setTimeout(pushStateToCloud, 450);
+        }
+      }
+
+      function applyIncomingState(remoteState) {
+        state = normalizeState(remoteState);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+        const mainInput = document.getElementById("mainTaskInput");
+        if (mainInput && document.activeElement !== mainInput) {
+          mainInput.value = state.mainTask;
+        }
+        applyMonthlySkin();
+        renderMantra();
+        renderTimeline();
+      }
+
+      async function pullStateFromCloud(isInitial) {
+        if (!CLOUD_SYNC_ENABLED) return;
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (!isInitial && activeTag === "INPUT") return;
+
+        try {
+          const res = await fetch("/api/state", { cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          const remote = data && data.state ? normalizeState(data.state) : null;
+
+          if (remote && remote.updatedAt > (state.updatedAt || 0)) {
+            applyIncomingState(remote);
+            setSyncStatus("云端已同步");
+          } else if (pendingCloudPush || (isInitial && state.updatedAt > 0 && (!remote || state.updatedAt > remote.updatedAt))) {
+            await pushStateToCloud();
+          } else {
+            setSyncStatus("云端已同步");
+          }
+        } catch (_) {
+          setSyncStatus("离线本地模式");
+        }
+      }
+
+      function saveState(options) {
+        const immediate = Boolean(options && options.immediate);
+        state.updatedAt = Date.now();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
           // 忽略隐私模式下 localStorage 限制
         }
+        scheduleCloudPush(immediate);
       }
 
       function getActiveSkinMonth() {
@@ -1678,7 +1770,7 @@
       function updateBatteryUI(modeKey) {
         if (!BATTERY_MODES[modeKey]) return;
         state.battery = modeKey;
-        saveState();
+        saveState({ immediate: true });
 
         const row = document.querySelector('.timeline-row[data-id="1800"]');
         if (!row) return;
@@ -1735,7 +1827,7 @@
 
         document.getElementById("nextMantraBtn").addEventListener("click", () => {
           state.mantraIndex = (state.mantraIndex + 1) % MANTRAS.length;
-          saveState();
+          saveState({ immediate: true });
           renderMantra();
         });
 
@@ -1745,7 +1837,7 @@
             const id = checkBtn.dataset.checkId;
             const nextDone = !state.checked[id];
             state.checked[id] = nextDone;
-            saveState();
+            saveState({ immediate: true });
 
             const row = checkBtn.closest(".timeline-row");
             if (row) row.classList.toggle("is-done", nextDone);
@@ -1854,7 +1946,7 @@
           const m = Number(chip.dataset.skinMonth);
           if (m >= 1 && m <= 12) {
             state.skinMonth = m;
-            saveState();
+            saveState({ immediate: true });
             applyMonthlySkin();
             closeSkinPopover();
           }
@@ -1862,7 +1954,7 @@
 
         autoSkinBtn.addEventListener("click", () => {
           state.skinMonth = null;
-          saveState();
+          saveState({ immediate: true });
           applyMonthlySkin();
           closeSkinPopover();
         });
@@ -1878,7 +1970,7 @@
           const keptSkin = state.skinMonth;
           state = getDefaultState();
           state.skinMonth = keptSkin;
-          saveState();
+          saveState({ immediate: true });
           mainTaskInput.value = "";
           renderMantra();
           renderTimeline();
@@ -1901,12 +1993,18 @@
           }
         });
 
-        // 每秒平滑推进流逝时间尺与倒计时，切回前台/聚焦时立刻重算跨天与时态
+        // 每秒平滑推进流逝时间尺与倒计时，切回前台/聚焦时立刻重算跨天与时态并拉取云端同步
         setInterval(updateTemporalState, 1000);
+        if (CLOUD_SYNC_ENABLED) {
+          setInterval(() => {
+            if (!document.hidden) pullStateFromCloud(false);
+          }, 15000);
+        }
 
         function refreshLiveState() {
           applyMonthlySkin();
           updateTemporalState();
+          pullStateFromCloud(false);
         }
 
         document.addEventListener("visibilitychange", () => {
@@ -1914,6 +2012,10 @@
         });
         window.addEventListener("pageshow", refreshLiveState);
         window.addEventListener("focus", refreshLiveState);
+        window.addEventListener("online", () => {
+          if (pendingCloudPush) pushStateToCloud();
+          else pullStateFromCloud(false);
+        });
       }
 
       applyMonthlySkin();
@@ -1921,27 +2023,13 @@
       renderMantra();
       renderTimeline();
       initEvents();
+      pullStateFromCloud(true);
 
-      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1")) {
-        let refreshing = false;
-        navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (refreshing) return;
-          refreshing = true;
-          window.location.reload();
-        });
-
-        window.addEventListener("load", () => {
-          navigator.serviceWorker
-            .register("./sw.js", { updateViaCache: "none" })
-            .then((reg) => {
-              reg.update().catch(() => {});
-              document.addEventListener("visibilitychange", () => {
-                if (!document.hidden) reg.update().catch(() => {});
-              });
-              window.addEventListener("pageshow", () => reg.update().catch(() => {}));
-            })
-            .catch(() => {});
-        });
+      // 主动清理历史上可能残留的旧版 Service Worker，避免手机端卡在旧缓存
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          regs.forEach((reg) => reg.unregister().catch(() => {}));
+        }).catch(() => {});
       }
     })();
   </script>
