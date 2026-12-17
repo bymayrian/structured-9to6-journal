@@ -1,4 +1,4 @@
-const CACHE_NAME = "structured-9to6-h5-v1";
+const CACHE_NAME = "structured-9to6-h5-v2";
 const ASSETS = [
   "./",
   "./index.html",

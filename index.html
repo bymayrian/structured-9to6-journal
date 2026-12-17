@@ -27,6 +27,31 @@
       --paper-stack: #F3ECE2;
       --coral-bar: #F5C2BD;
       --coral-ink: #643E3B;
+      --coral-sub-ink: #754B47;
+      --coral-border-dash: rgba(162, 102, 96, 0.24);
+      --btn-ink: #6C4643;
+      --btn-border: rgba(176, 118, 112, 0.18);
+      --btn-shadow: rgba(162, 104, 98, 0.10);
+      --today-ink: #BC6760;
+      --today-sub: #C97B74;
+      --today-border: rgba(226, 165, 159, 0.45);
+      --today-dot: #EA9E98;
+      --today-shadow: rgba(168, 100, 94, 0.12);
+      --accent-label: #C1756E;
+      --accent-dot: #ECB0AA;
+      --accent-focus: #D47E77;
+      --memo-tape: rgba(245, 194, 189, 0.56);
+      --tape-left-bg: rgba(251, 236, 198, 0.85);
+      --tape-left-edge: rgba(200, 174, 128, 0.26);
+      --tape-right-bg: rgba(218, 236, 219, 0.85);
+      --tape-right-edge: rgba(142, 174, 146, 0.24);
+      --now-bg: rgba(245, 194, 189, 0.14);
+      --now-border: rgba(221, 146, 139, 0.62);
+      --now-ring: rgba(245, 194, 189, 0.45);
+      --now-pill-bg: #FDECE9;
+      --now-pill-border: #F2CFC9;
+      --now-pill-ink: #A3534B;
+      --now-dot: #DF867F;
       --spine-color: #EAE2D9;
       --ink-primary: #473E38;
       --ink-secondary: #756A61;
@@ -83,7 +108,7 @@
       left: 26px;
       width: 74px;
       transform: rotate(-3.5deg);
-      background-color: rgba(251, 236, 198, 0.85);
+      background-color: var(--tape-left-bg);
       background-image: repeating-linear-gradient(
         -45deg,
         rgba(255, 254, 251, 0.55) 0px,
@@ -91,8 +116,9 @@
         transparent 5px,
         transparent 10px
       );
-      border-left: 1px dashed rgba(200, 174, 128, 0.26);
-      border-right: 1px dashed rgba(200, 174, 128, 0.26);
+      border-left: 1px dashed var(--tape-left-edge);
+      border-right: 1px dashed var(--tape-left-edge);
+      transition: background-color 0.25s ease;
     }
 
     .washi-tape-right {
@@ -100,14 +126,15 @@
       right: 28px;
       width: 64px;
       transform: rotate(3deg);
-      background-color: rgba(218, 236, 219, 0.85);
+      background-color: var(--tape-right-bg);
       background-image: radial-gradient(rgba(255, 254, 251, 0.75) 1.4px, transparent 1.4px);
       background-size: 8px 8px;
-      border-left: 1px dashed rgba(142, 174, 146, 0.24);
-      border-right: 1px dashed rgba(142, 174, 146, 0.24);
+      border-left: 1px dashed var(--tape-right-edge);
+      border-right: 1px dashed var(--tape-right-edge);
+      transition: background-color 0.25s ease;
     }
 
-    /* 顶部轻盈奶粉格纹周历区 */
+    /* 顶部轻盈月度格纹周历区 */
     .week-header {
       position: relative;
       background-color: var(--coral-bar);
@@ -116,29 +143,31 @@
         linear-gradient(to bottom, rgba(255, 254, 251, 0.24) 1px, transparent 1px);
       background-size: 16px 16px;
       border-radius: 27px 27px 20px 20px;
-      border-bottom: 1px dashed rgba(162, 102, 96, 0.24);
+      border-bottom: 1px dashed var(--coral-border-dash);
+      transition: background-color 0.28s ease;
     }
 
     /* 轻盈纸片贴纸感顶部按钮 */
     .sticker-btn {
       background-color: rgba(255, 254, 251, 0.9);
-      border: 1px solid rgba(176, 118, 112, 0.18);
-      box-shadow: 1px 1.5px 0 rgba(162, 104, 98, 0.1);
-      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      border: 1px solid var(--btn-border);
+      color: var(--btn-ink);
+      box-shadow: 1px 1.5px 0 var(--btn-shadow);
+      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, color 0.2s ease;
     }
 
     .sticker-btn:hover {
       background-color: #FFFEFB;
       transform: translateY(-1px);
-      box-shadow: 1.5px 2px 0 rgba(162, 104, 98, 0.14);
+      box-shadow: 1.5px 2px 0 var(--btn-shadow);
     }
 
     .sticker-btn:active {
       transform: translateY(0.5px);
-      box-shadow: 0.5px 1px 0 rgba(162, 104, 98, 0.12);
+      box-shadow: 0.5px 1px 0 var(--btn-shadow);
     }
 
-    /* 顶部置顶便签盒：轻薄奶白便签 + 浅粉迷你胶带 */
+    /* 顶部置顶便签盒：轻薄奶白便签 + 月度主题迷你胶带 */
     .pinned-memo {
       position: relative;
       background-color: rgba(255, 253, 248, 0.88);
@@ -155,7 +184,7 @@
       width: 50px;
       height: 13px;
       border-radius: 2px;
-      background-color: rgba(245, 194, 189, 0.56);
+      background-color: var(--memo-tape);
       background-image: repeating-linear-gradient(
         90deg,
         rgba(255, 254, 251, 0.45) 0px,
@@ -164,6 +193,7 @@
         transparent 8px
       );
       pointer-events: none;
+      transition: background-color 0.25s ease;
     }
 
     .stationery-divider {
@@ -198,6 +228,95 @@
     .timeline-row.is-highlight .row-backdrop {
       border: 1px solid var(--hl-border, transparent);
       box-shadow: 1.5px 2px 0 var(--hl-shadow, transparent);
+    }
+
+    /* 当前所在时间段高亮标记（轻盈柔框 + 胶囊光环 + 呼吸微点） */
+    .timeline-row.is-now:not(.is-highlight) .row-backdrop {
+      background-color: var(--now-bg) !important;
+      border: 1px dashed var(--now-border);
+    }
+
+    .timeline-row.is-now.is-highlight .row-backdrop {
+      border: 1.5px solid var(--now-border);
+      box-shadow: 0 0 0 2.5px var(--now-ring), 1.5px 2px 0 var(--hl-shadow, transparent);
+    }
+
+    .timeline-row.is-now .node-capsule {
+      box-shadow: 0 0 0 3px var(--now-ring);
+    }
+
+    .now-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      background-color: var(--now-pill-bg);
+      border: 1px solid var(--now-pill-border);
+      color: var(--now-pill-ink);
+      white-space: nowrap;
+    }
+
+    .now-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: var(--now-dot);
+      animation: softPulse 2.1s ease-in-out infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(0.82);
+      }
+    }
+
+    /* 月度皮肤切换气泡 */
+    .skin-popover {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 8px);
+      width: 248px;
+      background-color: #FFFEFB;
+      border: 1px solid #E8DFD3;
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow:
+        2px 3px 0 rgba(232, 222, 210, 0.55),
+        0 14px 28px -12px rgba(115, 92, 76, 0.18);
+      z-index: 45;
+      transform-origin: top left;
+      animation: popIn 0.15s ease-out;
+    }
+
+    .skin-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 7px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      text-align: left;
+    }
+
+    .skin-chip:hover {
+      background-color: #FAF6F0;
+    }
+
+    .skin-chip.is-selected {
+      background-color: #FAF5EE;
+      border-color: #DFD3C5;
     }
 
     /* 核心块右上角迷你薄透胶带点缀（仅 09:00 与 19:45） */
@@ -358,7 +477,7 @@
     }
 
     .journal-input:focus {
-      border-bottom-color: #D47E77;
+      border-bottom-color: var(--accent-focus);
       border-bottom-style: solid;
     }
 
@@ -481,12 +600,39 @@
     <header class="week-header px-4 pt-5 pb-4 sm:px-6 sm:pt-6 sm:pb-5">
       <div class="mb-4">
         <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
-          <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
-            <span id="monthLabel" class="font-hand text-[22px] sm:text-[24px] font-bold tracking-wide text-[#643E3B] leading-none whitespace-nowrap"></span>
+          <div class="flex items-center gap-2 shrink-0 whitespace-nowrap relative">
+            <button
+              id="monthSkinBtn"
+              type="button"
+              aria-expanded="false"
+              aria-controls="skinPopover"
+              title="切换月度主题皮肤"
+              class="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 -ml-1.5 hover:bg-white/25 transition-colors cursor-pointer"
+            >
+              <span id="monthLabel" class="font-hand text-[22px] sm:text-[24px] font-bold tracking-wide leading-none whitespace-nowrap" style="color:var(--coral-ink);"></span>
+              <svg class="w-3.5 h-3.5 opacity-70" style="color:var(--coral-ink);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
             <span
               id="progressPill"
-              class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-[#FFFEFB]/90 border border-[#C68983]/22 text-[#854D48] whitespace-nowrap shrink-0"
+              class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-[#FFFEFB]/90 whitespace-nowrap shrink-0"
+              style="border:1px solid var(--btn-border);color:var(--btn-ink);"
             >0 / 11</span>
+
+            <!-- 12个月皮肤预览与切换气泡 -->
+            <div id="skinPopover" class="skin-popover hidden no-print" role="dialog" aria-label="选择月度皮肤">
+              <div class="flex items-center justify-between mb-2 px-0.5">
+                <span class="text-[11.5px] font-semibold text-[#473E38]">月度手帐皮肤</span>
+                <button
+                  id="autoSkinBtn"
+                  type="button"
+                  class="text-[11px] font-medium text-[#84786F] hover:text-[#473E38] cursor-pointer"
+                >跟随本月</button>
+              </div>
+              <div id="skinGrid" class="grid grid-cols-3 gap-1"></div>
+            </div>
           </div>
 
           <!-- 顶部操作栏：复制、打印、重置（页内确认气泡） -->
@@ -494,7 +640,7 @@
             <button
               id="copyBtn"
               type="button"
-              class="sticker-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12px] font-medium text-[#6C4643] cursor-pointer whitespace-nowrap"
+              class="sticker-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12px] font-medium cursor-pointer whitespace-nowrap"
             >
               <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="9" y="9" width="13" height="13" rx="2.5"></rect>
@@ -506,7 +652,7 @@
             <button
               id="printBtn"
               type="button"
-              class="sticker-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12px] font-medium text-[#6C4643] cursor-pointer whitespace-nowrap"
+              class="sticker-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12px] font-medium cursor-pointer whitespace-nowrap"
             >
               <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 9V3h12v6"></path>
@@ -522,7 +668,7 @@
                 type="button"
                 aria-expanded="false"
                 aria-controls="resetPopover"
-                class="sticker-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12px] font-medium text-[#6C4643] cursor-pointer whitespace-nowrap"
+                class="sticker-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12px] font-medium cursor-pointer whitespace-nowrap"
               >
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
@@ -550,7 +696,10 @@
             </div>
           </div>
         </div>
-        <p class="text-[11.5px] tracking-wide text-[#754B47] mt-1.5">07:30 起 · 00:00 睡 · 每日低损耗手帐</p>
+        <p class="text-[11.5px] tracking-wide mt-1.5 flex items-center gap-1.5 flex-wrap" style="color:var(--coral-sub-ink);">
+          <span>07:30 起 · 00:00 睡 · 每日低损耗手帐</span>
+          <span id="skinNameBadge" class="opacity-80"></span>
+        </p>
       </div>
 
       <!-- 7日韩系手帐周历条 -->
@@ -563,7 +712,7 @@
         <div class="memo-mini-tape" aria-hidden="true"></div>
 
         <div class="flex items-baseline gap-2.5">
-          <span class="font-hand text-[15px] font-bold tracking-wide text-[#C1756E] shrink-0">ONE THING</span>
+          <span class="font-hand text-[15px] font-bold tracking-wide shrink-0" style="color:var(--accent-label);">ONE THING</span>
           <input
             id="mainTaskInput"
             type="text"
@@ -576,7 +725,7 @@
 
         <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 stationery-divider">
           <p class="text-[12.5px] text-[#756A61] leading-snug flex items-center gap-1.5 min-w-0">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#ECB0AA] shrink-0"></span>
+            <span class="inline-block w-1.5 h-1.5 rounded-full shrink-0" style="background-color:var(--accent-dot);"></span>
             <span id="mantraText"></span>
           </p>
           <button
@@ -597,6 +746,142 @@
   <script>
     (function () {
       const STORAGE_KEY = "structured_9to6_clean_v2";
+
+      // 12 个月专属轻盈韩系手帐皮肤（按月份 0-11 自动切换，也可手动预览）
+      const MONTHLY_SKINS = [
+        {
+          month: 1, name: "雪融雾蓝",
+          bar: "#CFE1EE", ink: "#3A5366", subInk: "#4D687D", dash: "rgba(74, 112, 138, 0.24)",
+          btnInk: "#435F73", btnBorder: "rgba(92, 132, 160, 0.20)", btnShadow: "rgba(82, 118, 144, 0.10)",
+          todayInk: "#4A7596", todaySub: "#658EAD", todayBorder: "rgba(130, 174, 204, 0.48)", todayDot: "#8BB5D4", todayShadow: "rgba(80, 120, 150, 0.12)",
+          accentLabel: "#5A84A3", accentDot: "#9DC2DD", accentFocus: "#7EAAC9", memoTape: "rgba(207, 225, 238, 0.65)",
+          tapeLeft: "rgba(250, 238, 204, 0.85)", tapeLeftEdge: "rgba(196, 172, 128, 0.25)",
+          tapeRight: "rgba(227, 221, 242, 0.85)", tapeRightEdge: "rgba(154, 144, 184, 0.24)",
+          nowBg: "rgba(207, 225, 238, 0.18)", nowBorder: "rgba(130, 174, 204, 0.65)", nowRing: "rgba(207, 225, 238, 0.55)",
+          nowPillBg: "#EDF5FA", nowPillBorder: "#C6DFEE", nowPillInk: "#3F6785", nowDot: "#77A8CB"
+        },
+        {
+          month: 2, name: "梅雾樱粉",
+          bar: "#F3CBD3", ink: "#663D46", subInk: "#7B4E58", dash: "rgba(158, 94, 108, 0.24)",
+          btnInk: "#6F444D", btnBorder: "rgba(170, 108, 120, 0.20)", btnShadow: "rgba(154, 94, 106, 0.10)",
+          todayInk: "#B56272", todaySub: "#C77A89", todayBorder: "rgba(222, 158, 171, 0.48)", todayDot: "#E39AA8", todayShadow: "rgba(164, 96, 110, 0.12)",
+          accentLabel: "#BA6E7C", accentDot: "#E8AEB9", accentFocus: "#D48897", memoTape: "rgba(243, 203, 211, 0.60)",
+          tapeLeft: "rgba(250, 233, 212, 0.85)", tapeLeftEdge: "rgba(198, 165, 134, 0.24)",
+          tapeRight: "rgba(214, 231, 242, 0.85)", tapeRightEdge: "rgba(134, 166, 186, 0.24)",
+          nowBg: "rgba(243, 203, 211, 0.16)", nowBorder: "rgba(218, 148, 162, 0.62)", nowRing: "rgba(243, 203, 211, 0.48)",
+          nowPillBg: "#FDF0F2", nowPillBorder: "#F0CCD4", nowPillInk: "#9E4F5E", nowDot: "#DC8999"
+        },
+        {
+          month: 3, name: "嫩芽抹茶",
+          bar: "#CFE3CE", ink: "#3B593E", subInk: "#4E6E52", dash: "rgba(86, 128, 90, 0.24)",
+          btnInk: "#436346", btnBorder: "rgba(104, 146, 108, 0.20)", btnShadow: "rgba(88, 128, 92, 0.10)",
+          todayInk: "#4E7F53", todaySub: "#69986E", todayBorder: "rgba(144, 188, 148, 0.48)", todayDot: "#8BBF90", todayShadow: "rgba(84, 128, 88, 0.12)",
+          accentLabel: "#5C8C61", accentDot: "#A4CCA8", accentFocus: "#82B287", memoTape: "rgba(207, 227, 206, 0.62)",
+          tapeLeft: "rgba(251, 239, 198, 0.85)", tapeLeftEdge: "rgba(198, 174, 122, 0.25)",
+          tapeRight: "rgba(247, 217, 214, 0.85)", tapeRightEdge: "rgba(196, 144, 140, 0.24)",
+          nowBg: "rgba(207, 227, 206, 0.18)", nowBorder: "rgba(136, 182, 140, 0.65)", nowRing: "rgba(207, 227, 206, 0.52)",
+          nowPillBg: "#EEF6EE", nowPillBorder: "#CBE2CC", nowPillInk: "#406E45", nowDot: "#7BB080"
+        },
+        {
+          month: 4, name: "樱花奶霜",
+          bar: "#F7CED6", ink: "#694049", subInk: "#7F525C", dash: "rgba(164, 100, 114, 0.22)",
+          btnInk: "#734750", btnBorder: "rgba(178, 114, 128, 0.18)", btnShadow: "rgba(162, 100, 114, 0.10)",
+          todayInk: "#BD687A", todaySub: "#CE8090", todayBorder: "rgba(230, 166, 180, 0.48)", todayDot: "#EBA1B0", todayShadow: "rgba(168, 102, 116, 0.12)",
+          accentLabel: "#C27283", accentDot: "#F0B4C0", accentFocus: "#DB8E9F", memoTape: "rgba(247, 206, 214, 0.60)",
+          tapeLeft: "rgba(218, 236, 219, 0.85)", tapeLeftEdge: "rgba(142, 174, 146, 0.24)",
+          tapeRight: "rgba(251, 238, 202, 0.85)", tapeRightEdge: "rgba(198, 174, 128, 0.24)",
+          nowBg: "rgba(247, 206, 214, 0.16)", nowBorder: "rgba(226, 154, 169, 0.62)", nowRing: "rgba(247, 206, 214, 0.48)",
+          nowPillBg: "#FEF1F4", nowPillBorder: "#F5D0D8", nowPillInk: "#A65365", nowDot: "#E38FA1"
+        },
+        {
+          month: 5, name: "晴空奶油",
+          bar: "#F6E2B7", ink: "#614D24", subInk: "#766033", dash: "rgba(156, 126, 66, 0.24)",
+          btnInk: "#6B552A", btnBorder: "rgba(170, 138, 76, 0.20)", btnShadow: "rgba(150, 120, 62, 0.10)",
+          todayInk: "#A68034", todaySub: "#BC964B", todayBorder: "rgba(222, 188, 120, 0.50)", todayDot: "#DFB868", todayShadow: "rgba(156, 124, 62, 0.12)",
+          accentLabel: "#AC8539", accentDot: "#E8C882", accentFocus: "#D4AE5E", memoTape: "rgba(246, 226, 183, 0.64)",
+          tapeLeft: "rgba(212, 231, 245, 0.85)", tapeLeftEdge: "rgba(134, 168, 194, 0.24)",
+          tapeRight: "rgba(218, 236, 219, 0.85)", tapeRightEdge: "rgba(142, 174, 146, 0.24)",
+          nowBg: "rgba(246, 226, 183, 0.18)", nowBorder: "rgba(216, 180, 108, 0.65)", nowRing: "rgba(246, 226, 183, 0.52)",
+          nowPillBg: "#FEF8EA", nowPillBorder: "#F0DDB3", nowPillInk: "#8F6B24", nowDot: "#D4AC58"
+        },
+        {
+          month: 6, name: "薄荷汽水",
+          bar: "#C9E5DF", ink: "#335751", subInk: "#466C66", dash: "rgba(74, 126, 118, 0.24)",
+          btnInk: "#3C615B", btnBorder: "rgba(92, 146, 138, 0.20)", btnShadow: "rgba(78, 128, 120, 0.10)",
+          todayInk: "#448177", todaySub: "#5E9A90", todayBorder: "rgba(130, 190, 180, 0.48)", todayDot: "#7EC0B5", todayShadow: "rgba(74, 128, 120, 0.12)",
+          accentLabel: "#518C82", accentDot: "#99CFC6", accentFocus: "#74B5AA", memoTape: "rgba(201, 229, 223, 0.64)",
+          tapeLeft: "rgba(251, 239, 198, 0.85)", tapeLeftEdge: "rgba(198, 174, 122, 0.24)",
+          tapeRight: "rgba(229, 221, 244, 0.85)", tapeRightEdge: "rgba(156, 144, 186, 0.24)",
+          nowBg: "rgba(201, 229, 223, 0.18)", nowBorder: "rgba(122, 184, 173, 0.65)", nowRing: "rgba(201, 229, 223, 0.52)",
+          nowPillBg: "#ECF7F5", nowPillBorder: "#C2E3DC", nowPillInk: "#376E65", nowDot: "#6EB3A7"
+        },
+        {
+          month: 7, name: "蜜桃苏打",
+          bar: "#F8D3BF", ink: "#694332", subInk: "#7E5442", dash: "rgba(166, 108, 82, 0.24)",
+          btnInk: "#724B39", btnBorder: "rgba(182, 122, 94, 0.20)", btnShadow: "rgba(162, 106, 80, 0.10)",
+          todayInk: "#BD714E", todaySub: "#CE8665", todayBorder: "rgba(232, 174, 146, 0.48)", todayDot: "#EBA686", todayShadow: "rgba(168, 108, 80, 0.12)",
+          accentLabel: "#C27855", accentDot: "#F0B99E", accentFocus: "#DB9574", memoTape: "rgba(248, 211, 191, 0.62)",
+          tapeLeft: "rgba(211, 236, 229, 0.85)", tapeLeftEdge: "rgba(130, 174, 162, 0.24)",
+          tapeRight: "rgba(251, 239, 198, 0.85)", tapeRightEdge: "rgba(198, 174, 124, 0.24)",
+          nowBg: "rgba(248, 211, 191, 0.17)", nowBorder: "rgba(226, 162, 130, 0.62)", nowRing: "rgba(248, 211, 191, 0.50)",
+          nowPillBg: "#FEF3EC", nowPillBorder: "#F4D3C1", nowPillInk: "#A45B3A", nowDot: "#E09572"
+        },
+        {
+          month: 8, name: "海盐云蓝",
+          bar: "#C8DFF2", ink: "#375269", subInk: "#4B6780", dash: "rgba(74, 114, 148, 0.24)",
+          btnInk: "#405D75", btnBorder: "rgba(92, 134, 170, 0.20)", btnShadow: "rgba(78, 118, 152, 0.10)",
+          todayInk: "#48769E", todaySub: "#6490B5", todayBorder: "rgba(128, 176, 214, 0.48)", todayDot: "#86B5DC", todayShadow: "rgba(78, 120, 156, 0.12)",
+          accentLabel: "#5684AC", accentDot: "#9CC2E2", accentFocus: "#7BAAD2", memoTape: "rgba(200, 223, 242, 0.64)",
+          tapeLeft: "rgba(249, 220, 204, 0.85)", tapeLeftEdge: "rgba(198, 152, 128, 0.24)",
+          tapeRight: "rgba(250, 239, 204, 0.85)", tapeRightEdge: "rgba(196, 174, 126, 0.24)",
+          nowBg: "rgba(200, 223, 242, 0.18)", nowBorder: "rgba(126, 174, 214, 0.65)", nowRing: "rgba(200, 223, 242, 0.55)",
+          nowPillBg: "#ECF4FB", nowPillBorder: "#C2DDF2", nowPillInk: "#3B688E", nowDot: "#73A6D1"
+        },
+        {
+          month: 9, name: "桂花燕麦",
+          bar: "#F0DDC2", ink: "#5E4A30", subInk: "#735D41", dash: "rgba(150, 122, 84, 0.24)",
+          btnInk: "#685237", btnBorder: "rgba(164, 134, 94, 0.20)", btnShadow: "rgba(146, 118, 82, 0.10)",
+          todayInk: "#9E7A48", todaySub: "#B4905F", todayBorder: "rgba(212, 180, 134, 0.50)", todayDot: "#D4AE78", todayShadow: "rgba(150, 120, 80, 0.12)",
+          accentLabel: "#A5804E", accentDot: "#DEC092", accentFocus: "#C9A572", memoTape: "rgba(240, 221, 194, 0.64)",
+          tapeLeft: "rgba(218, 236, 219, 0.85)", tapeLeftEdge: "rgba(142, 174, 146, 0.24)",
+          tapeRight: "rgba(244, 213, 210, 0.85)", tapeRightEdge: "rgba(192, 144, 140, 0.24)",
+          nowBg: "rgba(240, 221, 194, 0.18)", nowBorder: "rgba(208, 174, 126, 0.65)", nowRing: "rgba(240, 221, 194, 0.52)",
+          nowPillBg: "#FBF5EB", nowPillBorder: "#EBD6B8", nowPillInk: "#876536", nowDot: "#CCA46C"
+        },
+        {
+          month: 10, name: "杏仁奶咖",
+          bar: "#EBD5C6", ink: "#5C4436", subInk: "#705647", dash: "rgba(146, 114, 94, 0.24)",
+          btnInk: "#664C3D", btnBorder: "rgba(160, 126, 104, 0.20)", btnShadow: "rgba(142, 110, 90, 0.10)",
+          todayInk: "#9B6F55", todaySub: "#B1856B", todayBorder: "rgba(206, 170, 146, 0.50)", todayDot: "#CFA185", todayShadow: "rgba(146, 112, 90, 0.12)",
+          accentLabel: "#A2765B", accentDot: "#D9B59E", accentFocus: "#C5987C", memoTape: "rgba(235, 213, 198, 0.64)",
+          tapeLeft: "rgba(250, 238, 204, 0.85)", tapeLeftEdge: "rgba(196, 174, 126, 0.24)",
+          tapeRight: "rgba(222, 234, 218, 0.85)", tapeRightEdge: "rgba(148, 172, 142, 0.24)",
+          nowBg: "rgba(235, 213, 198, 0.18)", nowBorder: "rgba(200, 162, 138, 0.65)", nowRing: "rgba(235, 213, 198, 0.52)",
+          nowPillBg: "#FAF3EE", nowPillBorder: "#E7CFC0", nowPillInk: "#845C44", nowDot: "#C69577"
+        },
+        {
+          month: 11, name: "香芋雾紫",
+          bar: "#DFD7F0", ink: "#4D4068", subInk: "#61537D", dash: "rgba(112, 96, 148, 0.24)",
+          btnInk: "#574973", btnBorder: "rgba(128, 112, 164, 0.20)", btnShadow: "rgba(112, 96, 148, 0.10)",
+          todayInk: "#7661A3", todaySub: "#8C78B8", todayBorder: "rgba(174, 158, 212, 0.50)", todayDot: "#A996D2", todayShadow: "rgba(114, 96, 152, 0.12)",
+          accentLabel: "#7F6AAB", accentDot: "#BEB0DE", accentFocus: "#9F8CC9", memoTape: "rgba(223, 215, 240, 0.64)",
+          tapeLeft: "rgba(248, 217, 222, 0.85)", tapeLeftEdge: "rgba(196, 144, 154, 0.24)",
+          tapeRight: "rgba(246, 236, 212, 0.85)", tapeRightEdge: "rgba(192, 172, 132, 0.24)",
+          nowBg: "rgba(223, 215, 240, 0.18)", nowBorder: "rgba(168, 150, 208, 0.65)", nowRing: "rgba(223, 215, 240, 0.55)",
+          nowPillBg: "#F4F0FA", nowPillBorder: "#D9CEF0", nowPillInk: "#64518E", nowDot: "#9A86C6"
+        },
+        {
+          month: 12, name: "草莓奶粉",
+          bar: "#F5C2BD", ink: "#643E3B", subInk: "#754B47", dash: "rgba(162, 102, 96, 0.24)",
+          btnInk: "#6C4643", btnBorder: "rgba(176, 118, 112, 0.18)", btnShadow: "rgba(162, 104, 98, 0.10)",
+          todayInk: "#BC6760", todaySub: "#C97B74", todayBorder: "rgba(226, 165, 159, 0.45)", todayDot: "#EA9E98", todayShadow: "rgba(168, 100, 94, 0.12)",
+          accentLabel: "#C1756E", accentDot: "#ECB0AA", accentFocus: "#D47E77", memoTape: "rgba(245, 194, 189, 0.56)",
+          tapeLeft: "rgba(251, 236, 198, 0.85)", tapeLeftEdge: "rgba(200, 174, 128, 0.26)",
+          tapeRight: "rgba(218, 236, 219, 0.85)", tapeRightEdge: "rgba(142, 174, 146, 0.24)",
+          nowBg: "rgba(245, 194, 189, 0.14)", nowBorder: "rgba(221, 146, 139, 0.62)", nowRing: "rgba(245, 194, 189, 0.45)",
+          nowPillBg: "#FDECE9", nowPillBorder: "#F2CFC9", nowPillInk: "#A3534B", nowDot: "#DF867F"
+        }
+      ];
 
       const MANTRAS = [
         "晚半小时回消息，天不会塌，专注会保住。",
@@ -851,7 +1136,8 @@
           mantraIndex: 0,
           battery: "full",
           eveningPlan: "",
-          checked: {}
+          checked: {},
+          skinMonth: null // null 表示自动跟随当前日历月份（1-12）
         };
       }
 
@@ -860,6 +1146,10 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return getDefaultState();
           const parsed = JSON.parse(raw);
+          const skinMonth =
+            typeof parsed.skinMonth === "number" && parsed.skinMonth >= 1 && parsed.skinMonth <= 12
+              ? parsed.skinMonth
+              : null;
           return {
             mainTask: typeof parsed.mainTask === "string" ? parsed.mainTask : "",
             mantraIndex:
@@ -868,7 +1158,8 @@
                 : 0,
             battery: BATTERY_MODES[parsed.battery] ? parsed.battery : "full",
             eveningPlan: typeof parsed.eveningPlan === "string" ? parsed.eveningPlan : "",
-            checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {}
+            checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
+            skinMonth
           };
         } catch (err) {
           return getDefaultState();
@@ -883,6 +1174,109 @@
         } catch (err) {
           // 忽略隐私模式下 localStorage 限制
         }
+      }
+
+      function getActiveSkinMonth() {
+        if (typeof state.skinMonth === "number" && state.skinMonth >= 1 && state.skinMonth <= 12) {
+          return state.skinMonth;
+        }
+        return new Date().getMonth() + 1;
+      }
+
+      function applyMonthlySkin() {
+        const monthNum = getActiveSkinMonth();
+        const skin = MONTHLY_SKINS[monthNum - 1] || MONTHLY_SKINS[11];
+        const root = document.documentElement.style;
+        root.setProperty("--coral-bar", skin.bar);
+        root.setProperty("--coral-ink", skin.ink);
+        root.setProperty("--coral-sub-ink", skin.subInk);
+        root.setProperty("--coral-border-dash", skin.dash);
+        root.setProperty("--btn-ink", skin.btnInk);
+        root.setProperty("--btn-border", skin.btnBorder);
+        root.setProperty("--btn-shadow", skin.btnShadow);
+        root.setProperty("--today-ink", skin.todayInk);
+        root.setProperty("--today-sub", skin.todaySub);
+        root.setProperty("--today-border", skin.todayBorder);
+        root.setProperty("--today-dot", skin.todayDot);
+        root.setProperty("--today-shadow", skin.todayShadow);
+        root.setProperty("--accent-label", skin.accentLabel);
+        root.setProperty("--accent-dot", skin.accentDot);
+        root.setProperty("--accent-focus", skin.accentFocus);
+        root.setProperty("--memo-tape", skin.memoTape);
+        root.setProperty("--tape-left-bg", skin.tapeLeft);
+        root.setProperty("--tape-left-edge", skin.tapeLeftEdge);
+        root.setProperty("--tape-right-bg", skin.tapeRight);
+        root.setProperty("--tape-right-edge", skin.tapeRightEdge);
+        root.setProperty("--now-bg", skin.nowBg);
+        root.setProperty("--now-border", skin.nowBorder);
+        root.setProperty("--now-ring", skin.nowRing);
+        root.setProperty("--now-pill-bg", skin.nowPillBg);
+        root.setProperty("--now-pill-border", skin.nowPillBorder);
+        root.setProperty("--now-pill-ink", skin.nowPillInk);
+        root.setProperty("--now-dot", skin.nowDot);
+
+        const badge = document.getElementById("skinNameBadge");
+        if (badge) {
+          badge.textContent = `· ${skin.month}月 ${skin.name}`;
+        }
+        renderSkinPicker();
+      }
+
+      function renderSkinPicker() {
+        const grid = document.getElementById("skinGrid");
+        if (!grid) return;
+        const activeMonth = getActiveSkinMonth();
+        grid.innerHTML = MONTHLY_SKINS.map((s) => {
+          const selected = s.month === activeMonth ? " is-selected" : "";
+          return `
+            <button type="button" class="skin-chip${selected}" data-skin-month="${s.month}">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/5" style="background-color:${s.bar};"></span>
+              <span class="text-[11px] font-medium text-[#473E38] truncate">${s.month}月</span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function parseMinutes(hhmm, isEnd) {
+        const [h, m] = hhmm.split(":").map(Number);
+        if (isEnd && h === 0 && m === 0) return 24 * 60;
+        return h * 60 + m;
+      }
+
+      function formatRemain(mins) {
+        if (mins <= 0) return "即将结束";
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h > 0 && m > 0) return `剩 ${h}h ${m}m`;
+        if (h > 0) return `剩 ${h}h`;
+        return `剩 ${m}m`;
+      }
+
+      function getCurrentSlotInfo() {
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        for (const item of SCHEDULE) {
+          const s = parseMinutes(item.start, false);
+          const e = parseMinutes(item.end, true);
+          if (nowMins >= s && nowMins < e) {
+            return { id: item.id, remainText: formatRemain(e - nowMins) };
+          }
+        }
+        return { id: null, remainText: "" };
+      }
+
+      function updateCurrentSlotHighlight() {
+        const { id: activeId, remainText } = getCurrentSlotInfo();
+        document.querySelectorAll(".timeline-row").forEach((row) => {
+          const isNow = activeId && row.dataset.id === activeId;
+          row.classList.toggle("is-now", Boolean(isNow));
+          const slotEl = row.querySelector(".now-slot-anchor");
+          if (slotEl) {
+            slotEl.innerHTML = isNow
+              ? `<span class="now-pill"><span class="now-dot" aria-hidden="true"></span><span>此刻 · ${remainText}</span></span>`
+              : "";
+          }
+        });
       }
 
       function renderWeekHeader() {
@@ -906,14 +1300,20 @@
             d.getDate() === now.getDate();
 
           const cell = document.createElement("div");
-          cell.className = isToday
-            ? "flex flex-col items-center justify-center py-1.5 rounded-2xl bg-[#FFFEFB] border border-[#E2A59F]/45 text-[#BC6760] shadow-[1.5px_2px_0_rgba(168,100,94,0.12)]"
-            : "flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#6C4643]";
+          if (isToday) {
+            cell.className = "flex flex-col items-center justify-center py-1.5 rounded-2xl bg-[#FFFEFB]";
+            cell.style.border = "1px solid var(--today-border)";
+            cell.style.color = "var(--today-ink)";
+            cell.style.boxShadow = "1.5px 2px 0 var(--today-shadow)";
+          } else {
+            cell.className = "flex flex-col items-center justify-center py-1.5 rounded-2xl";
+            cell.style.color = "var(--btn-ink)";
+          }
 
           cell.innerHTML = `
-            <span class="text-[11px] font-medium ${isToday ? "text-[#C97B74]" : "text-[#7F5551]"}">${dayNames[i]}</span>
+            <span class="text-[11px] font-medium" style="color:${isToday ? "var(--today-sub)" : "var(--coral-sub-ink)"};">${dayNames[i]}</span>
             <span class="font-hand text-[19px] font-bold tabular-nums mt-0.5 leading-none">${d.getDate()}</span>
-            <span class="w-1.5 h-1.5 rounded-full mt-1 ${isToday ? "bg-[#EA9E98]" : "bg-transparent"}"></span>
+            <span class="w-1.5 h-1.5 rounded-full mt-1" style="background-color:${isToday ? "var(--today-dot)" : "transparent"};"></span>
           `;
           weekStrip.appendChild(cell);
         }
@@ -1029,6 +1429,7 @@
                 <span class="text-[11.5px] font-semibold tabular-nums text-[#7C7066]">${item.start} – ${item.end}</span>
                 <span class="text-[11px] tabular-nums text-[#8A7E74]">${item.durationLabel}</span>
                 ${badgeHtml}
+                <span class="now-slot-anchor inline-flex items-center"></span>
               </div>
 
               <h2 class="row-title text-[14.5px] sm:text-[15px] font-semibold text-[#473E38] leading-snug mt-0.5 break-words">${escapeHtml(displayTitle)}</h2>
@@ -1066,6 +1467,7 @@
         }
 
         updateProgress();
+        updateCurrentSlotHighlight();
       }
 
       function syncCoreMainTitle() {
@@ -1212,14 +1614,24 @@
         const resetPopover = document.getElementById("resetPopover");
         const cancelResetBtn = document.getElementById("cancelResetBtn");
         const confirmResetBtn = document.getElementById("confirmResetBtn");
+        const monthSkinBtn = document.getElementById("monthSkinBtn");
+        const skinPopover = document.getElementById("skinPopover");
+        const skinGrid = document.getElementById("skinGrid");
+        const autoSkinBtn = document.getElementById("autoSkinBtn");
 
         function closePopover() {
           resetPopover.classList.add("hidden");
           resetBtn.setAttribute("aria-expanded", "false");
         }
 
+        function closeSkinPopover() {
+          skinPopover.classList.add("hidden");
+          monthSkinBtn.setAttribute("aria-expanded", "false");
+        }
+
         function togglePopover() {
           const isHidden = resetPopover.classList.contains("hidden");
+          closeSkinPopover();
           if (isHidden) {
             resetPopover.classList.remove("hidden");
             resetBtn.setAttribute("aria-expanded", "true");
@@ -1227,6 +1639,41 @@
             closePopover();
           }
         }
+
+        function toggleSkinPopover() {
+          const isHidden = skinPopover.classList.contains("hidden");
+          closePopover();
+          if (isHidden) {
+            skinPopover.classList.remove("hidden");
+            monthSkinBtn.setAttribute("aria-expanded", "true");
+          } else {
+            closeSkinPopover();
+          }
+        }
+
+        monthSkinBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleSkinPopover();
+        });
+
+        skinGrid.addEventListener("click", (e) => {
+          const chip = e.target.closest(".skin-chip");
+          if (!chip) return;
+          const m = Number(chip.dataset.skinMonth);
+          if (m >= 1 && m <= 12) {
+            state.skinMonth = m;
+            saveState();
+            applyMonthlySkin();
+            closeSkinPopover();
+          }
+        });
+
+        autoSkinBtn.addEventListener("click", () => {
+          state.skinMonth = null;
+          saveState();
+          applyMonthlySkin();
+          closeSkinPopover();
+        });
 
         resetBtn.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -1236,7 +1683,9 @@
         cancelResetBtn.addEventListener("click", closePopover);
 
         confirmResetBtn.addEventListener("click", () => {
+          const keptSkin = state.skinMonth;
           state = getDefaultState();
+          state.skinMonth = keptSkin;
           saveState();
           mainTaskInput.value = "";
           renderMantra();
@@ -1245,16 +1694,32 @@
         });
 
         document.addEventListener("click", (e) => {
-          if (!resetPopover.classList.contains("hidden") && !resetPopover.contains(e.target) && e.target !== resetBtn) {
+          if (!resetPopover.classList.contains("hidden") && !resetPopover.contains(e.target) && !resetBtn.contains(e.target)) {
             closePopover();
+          }
+          if (!skinPopover.classList.contains("hidden") && !skinPopover.contains(e.target) && !monthSkinBtn.contains(e.target)) {
+            closeSkinPopover();
           }
         });
 
         document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") closePopover();
+          if (e.key === "Escape") {
+            closePopover();
+            closeSkinPopover();
+          }
+        });
+
+        // 每 30 秒及切回页面时刷新「当前时间段」高亮与剩余时长
+        setInterval(updateCurrentSlotHighlight, 30000);
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) {
+            applyMonthlySkin();
+            updateCurrentSlotHighlight();
+          }
         });
       }
 
+      applyMonthlySkin();
       renderWeekHeader();
       renderMantra();
       renderTimeline();
