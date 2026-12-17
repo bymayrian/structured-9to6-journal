@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="早9晚6手帐" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="icon" type="image/png" sizes="180x180" href="./icon-180.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>早 9 晚 6 · 韩系手帐日程</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Noto+Sans+SC:wght@400;500;600&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --desk-bg: #FFFFFF;
+      --paper-bg: #FFFFFF;
+      --paper-dot: rgba(186, 171, 156, 0.36);
+      --paper-border: #EAE2D7;
+      --paper-stack: #F3ECE2;
+      --coral-bar: #F5C2BD;
+      --coral-ink: #643E3B;
+      --spine-color: #EAE2D9;
+      --ink-primary: #473E38;
+      --ink-secondary: #756A61;
+      --ink-muted: #84786F;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--desk-bg);
+      color: var(--ink-primary);
+      font-family: "Quicksand", "Gowun Dodum", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-hand {
+      font-family: "Gaegu", "Quicksand", "Gowun Dodum", "PingFang SC", cursive, sans-serif;
+    }
+
+    /* 韩系手帐本主纸面：轻盈点阵手帐纸 + 细描边 + 轻叠纸层次 */
+    .journal-sheet {
+      position: relative;
+      background-color: var(--paper-bg);
+      background-image: radial-gradient(var(--paper-dot) 1.1px, transparent 1.1px);
+      background-size: 20px 20px;
+      background-position: 10px 10px;
+      border-radius: 28px;
+      border: 1px solid var(--paper-border);
+      box-shadow:
+        3px 4px 0 var(--paper-stack),
+        0 16px 36px -22px rgba(130, 110, 92, 0.12);
+    }
+
+    /* 顶部左右半透明纸胶带（轻盈薄透质感） */
+    .washi-tape {
+      position: absolute;
+      height: 20px;
+      z-index: 20;
+      pointer-events: none;
+      border-radius: 2px;
+      opacity: 0.72;
+      box-shadow: 0 1px 4px -2px rgba(120, 98, 80, 0.14);
+    }
+
+    .washi-tape-left {
+      top: -9px;
+      left: 26px;
+      width: 74px;
+      transform: rotate(-3.5deg);
+      background-color: rgba(251, 236, 198, 0.85);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 254, 251, 0.55) 0px,
+        rgba(255, 254, 251, 0.55) 5px,
+        transparent 5px,
+        transparent 10px
+      );
+      border-left: 1px dashed rgba(200, 174, 128, 0.26);
+      border-right: 1px dashed rgba(200, 174, 128, 0.26);
+    }
+
+    .washi-tape-right {
+      top: -8px;
+      right: 28px;
+      width: 64px;
+      transform: rotate(3deg);
+      background-color: rgba(218, 236, 219, 0.85);
+      background-image: radial-gradient(rgba(255, 254, 251, 0.75) 1.4px, transparent 1.4px);
+      background-size: 8px 8px;
+      border-left: 1px dashed rgba(142, 174, 146, 0.24);
+      border-right: 1px dashed rgba(142, 174, 146, 0.24);
+    }
+
+    /* 顶部轻盈奶粉格纹周历区 */
+    .week-header {
+      position: relative;
+      background-color: var(--coral-bar);
+      background-image:
+        linear-gradient(to right, rgba(255, 254, 251, 0.24) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 254, 251, 0.24) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border-radius: 27px 27px 20px 20px;
+      border-bottom: 1px dashed rgba(162, 102, 96, 0.24);
+    }
+
+    /* 轻盈纸片贴纸感顶部按钮 */
+    .sticker-btn {
+      background-color: rgba(255, 254, 251, 0.9);
+      border: 1px solid rgba(176, 118, 112, 0.18);
+      box-shadow: 1px 1.5px 0 rgba(162, 104, 98, 0.1);
+      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sticker-btn:hover {
+      background-color: #FFFEFB;
+      transform: translateY(-1px);
+      box-shadow: 1.5px 2px 0 rgba(162, 104, 98, 0.14);
+    }
+
+    .sticker-btn:active {
+      transform: translateY(0.5px);
+      box-shadow: 0.5px 1px 0 rgba(162, 104, 98, 0.12);
+    }
+
+    /* 顶部置顶便签盒：轻薄奶白便签 + 浅粉迷你胶带 */
+    .pinned-memo {
+      position: relative;
+      background-color: rgba(255, 253, 248, 0.88);
+      border: 1px dashed #E8DAC7;
+      border-radius: 20px;
+      box-shadow: 1.5px 2px 0 rgba(232, 220, 204, 0.32);
+    }
+
+    .memo-mini-tape {
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 50px;
+      height: 13px;
+      border-radius: 2px;
+      background-color: rgba(245, 194, 189, 0.56);
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 254, 251, 0.45) 0px,
+        rgba(255, 254, 251, 0.45) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+      pointer-events: none;
+    }
+
+    .stationery-divider {
+      border-top: 1px dashed #ECE1D2;
+    }
+
+    /* 时间轴单行布局：左侧 40px 胶囊轨 + 中间内容 + 右侧 28px 打卡圈 */
+    .timeline-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr) 28px;
+      column-gap: 14px;
+      padding: 0 14px;
+    }
+
+    @media (max-width: 400px) {
+      .timeline-row {
+        column-gap: 11px;
+        padding: 0 10px;
+      }
+    }
+
+    /* 高亮行的轻透便签底板（仅 4 行启用，常规行完全透明透出方格纸） */
+    .row-backdrop {
+      position: absolute;
+      inset: 5px 0;
+      border-radius: 20px;
+      z-index: 0;
+      transition: background-color 0.22s ease, transform 0.2s ease;
+    }
+
+    .timeline-row.is-highlight .row-backdrop {
+      border: 1px solid var(--hl-border, transparent);
+      box-shadow: 1.5px 2px 0 var(--hl-shadow, transparent);
+    }
+
+    /* 核心块右上角迷你薄透胶带点缀（仅 09:00 与 19:45） */
+    .row-corner-tape {
+      position: absolute;
+      top: 1px;
+      right: 18px;
+      width: 32px;
+      height: 10px;
+      border-radius: 2px;
+      transform: rotate(3deg);
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    .node-col {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 0;
+    }
+
+    /* 严格居中穿过所有 40px 胶囊节点的 2px 脊椎线 */
+    .spine-line {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      background-color: var(--spine-color);
+      z-index: 1;
+      top: 0;
+      bottom: 0;
+    }
+
+    .timeline-row:first-child .spine-line {
+      top: 50%;
+    }
+
+    .timeline-row:last-child .spine-line {
+      bottom: 50%;
+    }
+
+    /* 轻盈粉彩胶囊节点 */
+    .node-capsule {
+      position: relative;
+      z-index: 2;
+      width: 40px;
+      border-radius: 9999px;
+      border: 1px solid var(--cap-border, rgba(160, 145, 130, 0.16));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .content-col {
+      position: relative;
+      z-index: 2;
+      min-width: 0;
+      padding: 14px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .check-col {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 11px 0;
+    }
+
+    /* 右侧彩色空心圆打卡圈（轻盈柔边） */
+    .circle-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 1.75px solid var(--check-color, #C5B6A8);
+      background-color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.16s ease, border-color 0.18s ease;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .circle-check:hover {
+      transform: scale(1.08);
+    }
+
+    .circle-check:active {
+      transform: scale(0.92);
+    }
+
+    .circle-check[aria-pressed="true"] {
+      background-color: var(--check-color, #B8A494);
+    }
+
+    .circle-check svg {
+      opacity: 0;
+      transform: scale(0.65);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .circle-check[aria-pressed="true"] svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 完成后柔和降噪 */
+    .timeline-row.is-done .row-title {
+      text-decoration: line-through;
+      text-decoration-color: rgba(118, 104, 93, 0.58);
+      opacity: 0.62;
+    }
+
+    .timeline-row.is-done .row-sub {
+      opacity: 0.58;
+    }
+
+    .timeline-row.is-done .node-capsule {
+      opacity: 0.72;
+    }
+
+    /* 手帐划线输入（移动端 16px 防止 iOS Safari 聚焦自动放大） */
+    .journal-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px dashed #D9C8B2;
+      color: var(--ink-primary);
+      outline: none;
+      transition: border-color 0.18s ease;
+      border-radius: 0;
+    }
+
+    @media (max-width: 640px) {
+      .journal-input {
+        font-size: 16px !important;
+      }
+    }
+
+    body {
+      padding-top: max(20px, env(safe-area-inset-top));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+    }
+
+    .journal-input::placeholder {
+      color: #9A8B7E;
+    }
+
+    .journal-input:focus {
+      border-bottom-color: #D47E77;
+      border-bottom-style: solid;
+    }
+
+    /* 三档电量贴纸分段切换 */
+    .battery-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9999px;
+      background-color: #FFFEFB;
+      border: 1px solid #EFE0BC;
+      box-shadow: 1px 1.5px 0 rgba(214, 190, 138, 0.2);
+    }
+
+    .battery-btn {
+      font-size: 11.5px;
+      line-height: 1;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      color: #846E4B;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background-color 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .battery-btn:hover {
+      color: #5C4927;
+    }
+
+    .battery-btn.is-active {
+      background-color: #F8E3AE;
+      color: #5C4720;
+      font-weight: 600;
+    }
+
+    /* 索引贴短标签 */
+    .badge-pill {
+      border: 1px solid var(--badge-border, transparent);
+    }
+
+    /* 页内重置确认气泡 */
+    .reset-popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 216px;
+      background-color: #FFFEFB;
+      border: 1px solid #E8DFD3;
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow:
+        2px 3px 0 rgba(232, 222, 210, 0.55),
+        0 12px 26px -12px rgba(115, 92, 76, 0.16);
+      z-index: 40;
+      transform-origin: top right;
+      animation: popIn 0.15s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 打印优化 */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        padding: 0 !important;
+      }
+
+      .journal-sheet {
+        box-shadow: none !important;
+        border: 1px solid #E5DDD2 !important;
+        border-radius: 16px !important;
+        max-width: 100% !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .journal-sheet,
+      .week-header,
+      .pinned-memo,
+      .row-backdrop,
+      .node-capsule,
+      .circle-check,
+      .badge-pill,
+      .washi-tape,
+      .memo-mini-tape,
+      .row-corner-tape {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-6 px-3 sm:py-9 sm:px-5 flex justify-center items-start">
+  <main class="journal-sheet w-full max-w-[540px] pb-7">
+    <!-- 顶部纸胶带装饰 -->
+    <div class="washi-tape washi-tape-left" aria-hidden="true"></div>
+    <div class="washi-tape washi-tape-right" aria-hidden="true"></div>
+
+    <!-- 顶部韩系复古格纹珊瑚周历条 -->
+    <header class="week-header px-4 pt-5 pb-4 sm:px-6 sm:pt-6 sm:pb-5">
+      <div class="mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+          <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+            <span id="monthLabel" class="font-hand text-[22px] sm:text-[24px] font-bold tracking-wide text-[#643E3B] leading-none whitespace-nowrap"></span>
+            <span
+              id="progressPill"
+              class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-[#FFFEFB]/90 border border-[#C68983]/22 text-[#854D48] whitespace-nowrap shrink-0"
+            >0 / 11</span>
+          </div>
+
+          <!-- 顶部操作栏：复制、打印、重置（页内确认气泡） -->
+          <div class="no-print flex items-center gap-1.5 relative shrink-0">
+            <button
+              id="copyBtn"
+              type="button"
+              class="sticker-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12px] font-medium text-[#6C4643] cursor-pointer whitespace-nowrap"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2.5"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copyBtnText">复制</span>
+            </button>
+
+            <button
+              id="printBtn"
+              type="button"
+              class="sticker-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12px] font-medium text-[#6C4643] cursor-pointer whitespace-nowrap"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9V3h12v6"></path>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="7" rx="1"></rect>
+              </svg>
+              <span>打印</span>
+            </button>
+
+            <div class="relative">
+              <button
+                id="resetBtn"
+                type="button"
+                aria-expanded="false"
+                aria-controls="resetPopover"
+                class="sticker-btn inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[12px] font-medium text-[#6C4643] cursor-pointer whitespace-nowrap"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>重置</span>
+              </button>
+
+              <div id="resetPopover" class="reset-popover hidden" role="dialog" aria-label="确认重置今日记录">
+                <p class="text-[12.5px] font-semibold text-[#473E38] leading-snug">清空今天的勾选与文字记录？</p>
+                <p class="text-[11px] text-[#756A61] mt-1">会恢复默认电量档位与未打卡状态。</p>
+                <div class="flex items-center justify-end gap-2 mt-3">
+                  <button
+                    id="cancelResetBtn"
+                    type="button"
+                    class="px-2.5 py-1 rounded-full text-[11.5px] text-[#6B5F56] hover:bg-[#F7F1E9] transition-colors cursor-pointer"
+                  >取消</button>
+                  <button
+                    id="confirmResetBtn"
+                    type="button"
+                    class="px-3 py-1 rounded-full text-[11.5px] font-medium bg-[#D17A73] hover:bg-[#C26962] text-[#FFFEFB] transition-colors cursor-pointer"
+                  >确认重置</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="text-[11.5px] tracking-wide text-[#754B47] mt-1.5">07:30 起 · 00:00 睡 · 每日低损耗手帐</p>
+      </div>
+
+      <!-- 7日韩系手帐周历条 -->
+      <div id="weekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
+    </header>
+
+    <!-- 顶部置顶便签栏：今日唯一主线 + 单行防秒回心理暗示 -->
+    <section class="px-4 sm:px-5 pt-5 pb-3">
+      <div class="pinned-memo px-4 pt-4 pb-3.5">
+        <div class="memo-mini-tape" aria-hidden="true"></div>
+
+        <div class="flex items-baseline gap-2.5">
+          <span class="font-hand text-[15px] font-bold tracking-wide text-[#C1756E] shrink-0">ONE THING</span>
+          <input
+            id="mainTaskInput"
+            type="text"
+            maxlength="60"
+            placeholder="写下今天唯一主线..."
+            class="journal-input text-[14.5px] sm:text-[15px] font-medium py-0.5"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 stationery-divider">
+          <p class="text-[12.5px] text-[#756A61] leading-snug flex items-center gap-1.5 min-w-0">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#ECB0AA] shrink-0"></span>
+            <span id="mantraText"></span>
+          </p>
+          <button
+            id="nextMantraBtn"
+            type="button"
+            class="no-print text-[11.5px] font-medium text-[#8B6862] hover:text-[#63433E] bg-[#FFFEFB] border border-[#EFE3D3] px-2.5 py-0.5 rounded-full hover:bg-[#FBF5EC] transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+          >换一句 ↻</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 时间轴主区域 -->
+    <section class="px-3 sm:px-4 pt-1" aria-label="每日时间轴">
+      <div id="timelineContainer" class="flex flex-col"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "structured_9to6_clean_v2";
+
+      const MANTRAS = [
+        "晚半小时回消息，天不会塌，专注会保住。",
+        "先推自己的主线，再回别人的紧急。",
+        "不秒回不是失礼，是成年人的边界。",
+        "小红点等批处理，整块脑力不可再生。",
+        "群里九成的热闹，都与今日主线无关。",
+        "把最清醒的时刻，留给自己最重要的事。",
+        "先专注 25 分钟，再抬头看手机。"
+      ];
+
+      const BATTERY_MODES = {
+        full: {
+          label: "满电",
+          title: "进门换挡 · 轻盈收尾",
+          desc: "换衣洗手吃晚饭，顺手清空桌面，给 19:45 留出好状态"
+        },
+        tired: {
+          label: "疲惫",
+          title: "进门换挡 · 先躺 20 分钟",
+          desc: "不刷短视频，先闭眼或听白噪音回血，吃完再看今晚安排"
+        },
+        base: {
+          label: "保底",
+          title: "进门换挡 · 零内耗保底模式",
+          desc: "只做好吃饭、洗漱和早睡三件事，今晚允许什么都不学"
+        }
+      };
+
+      const ICONS = {
+        sun: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"></path></svg>`,
+        walk: `<svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 18 0"></path><path d="M5 12v4a2 2 0 0 0 2 2h1a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H5z"></path><path d="M19 12v4a2 2 0 0 1-2 2h-1a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3z"></path></svg>`,
+        spark: `<svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.5l-1.9-5.4L5 10.2l5.1-1.9L12 3z"></path><path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"></path></svg>`,
+        inbox: `<svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M3 12h4.5l2 2.5h5l2-2.5H21"></path></svg>`,
+        coffee: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1.5a3 3 0 0 1 0 6H17"></path><path d="M4 8h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8z"></path><path d="M7.5 3.5v2M11 3.5v2M14.5 3.5v2"></path></svg>`,
+        layers: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"></path><path d="M3 12l9 4.5 9-4.5"></path><path d="M3 16.5L12 21l9-4.5"></path></svg>`,
+        checkList: `<svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"></path></svg>`,
+        home: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"></path><path d="M10 21v-6h4v6"></path></svg>`,
+        leaf: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-7 0-12 4-13 11 0 1.5 1 3 3 3 7 0 11-5 11-12 0-1-.4-2-1-2z"></path><path d="M6 19c1.8-3 4.8-5.5 8.5-7.5"></path></svg>`,
+        tea: `<svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h12v4a6 6 0 0 1-12 0v-4z"></path><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H16.5"></path><path d="M7 20h8"></path></svg>`,
+        moon: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"></path></svg>`
+      };
+
+      // 仅 4 个核心/防崩节点启用轻透便签底板与短 badge，其余常规行透出韩系方格纸
+      const SCHEDULE = [
+        {
+          id: "0730",
+          start: "07:30",
+          end: "08:30",
+          durationLabel: "1h",
+          capsuleHeight: 46,
+          title: "醒来与温柔启动",
+          desc: "喝温水洗漱、吃早饭，不刷信息流",
+          icon: "sun",
+          capsuleBg: "#FBF1D9",
+          capsuleBorder: "#EFE0BC",
+          iconColor: "#A07C3F",
+          checkColor: "#CEA868",
+          rowBg: "transparent",
+          badge: null
+        },
+        {
+          id: "0830",
+          start: "08:30",
+          end: "09:00",
+          durationLabel: "30m",
+          capsuleHeight: 40,
+          title: "通勤与预热",
+          desc: "轻听播客，顺手定下今日唯一主线",
+          icon: "walk",
+          capsuleBg: "#F4EFE8",
+          capsuleBorder: "#E5DDD3",
+          iconColor: "#85776B",
+          checkColor: "#BFB1A4",
+          rowBg: "transparent",
+          badge: null
+        },
+        {
+          id: "0900",
+          start: "09:00",
+          end: "11:30",
+          durationLabel: "2.5h",
+          capsuleHeight: 74,
+          title: "今日唯一主线",
+          desc: "关弹窗、静音群聊，只推进最重要的一件事",
+          icon: "spark",
+          capsuleBg: "#FBE5E1",
+          capsuleBorder: "#F0CBC5",
+          iconColor: "#B6645C",
+          checkColor: "#D98A82",
+          rowBg: "rgba(254, 248, 246, 0.92)",
+          hlBorder: "#F3DBD7",
+          hlShadow: "rgba(238, 206, 200, 0.32)",
+          cornerTapeBg: "rgba(247, 207, 201, 0.72)",
+          badge: "唯一主线",
+          badgeBg: "#FDECE9",
+          badgeBorder: "#F2D1CB",
+          badgeColor: "#A6564E",
+          isCoreMain: true
+        },
+        {
+          id: "1130",
+          start: "11:30",
+          end: "12:00",
+          durationLabel: "30m",
+          capsuleHeight: 40,
+          title: "批处理消息",
+          desc: "集中回复上午消息与邮件，清空小红点",
+          icon: "inbox",
+          capsuleBg: "#E9F1F6",
+          capsuleBorder: "#D3E2EC",
+          iconColor: "#5F7E94",
+          checkColor: "#9AB4C7",
+          rowBg: "transparent",
+          badge: null
+        },
+        {
+          id: "1200",
+          start: "12:00",
+          end: "13:30",
+          durationLabel: "1.5h",
+          capsuleHeight: 54,
+          title: "午饭与浅休",
+          desc: "离开工位慢慢吃饭，闭眼小憩 20 分钟回血",
+          icon: "coffee",
+          capsuleBg: "#FAEBDD",
+          capsuleBorder: "#EDD6C0",
+          iconColor: "#A57852",
+          checkColor: "#D2A984",
+          rowBg: "transparent",
+          badge: null
+        },
+        {
+          id: "1330",
+          start: "13:30",
+          end: "17:30",
+          durationLabel: "4h",
+          capsuleHeight: 80,
+          title: "下午协同与常规交付",
+          desc: "开会、沟通与琐事推进，按 25 分钟一小段来",
+          icon: "layers",
+          capsuleBg: "#EEF1F7",
+          capsuleBorder: "#DCE2EE",
+          iconColor: "#66748D",
+          checkColor: "#A2AEC4",
+          rowBg: "transparent",
+          badge: null
+        },
+        {
+          id: "1730",
+          start: "17:30",
+          end: "18:00",
+          durationLabel: "30m",
+          capsuleHeight: 40,
+          title: "收口与尾声批处理",
+          desc: "统一回复收尾消息，写下明天第一步后准点下班",
+          icon: "checkList",
+          capsuleBg: "#F3EFE9",
+          capsuleBorder: "#E4DCD2",
+          iconColor: "#83766B",
+          checkColor: "#BEB0A3",
+          rowBg: "transparent",
+          badge: null
+        },
+        {
+          id: "1800",
+          start: "18:00",
+          end: "19:45",
+          durationLabel: "1h 45m",
+          capsuleHeight: 68,
+          title: "进门换挡",
+          desc: "",
+          icon: "home",
+          capsuleBg: "#FAEECE",
+          capsuleBorder: "#EEDCB0",
+          iconColor: "#9D7837",
+          checkColor: "#CBA562",
+          rowBg: "rgba(254, 251, 242, 0.92)",
+          hlBorder: "#F1E3C2",
+          hlShadow: "rgba(235, 217, 174, 0.3)",
+          badge: "防崩拐点",
+          badgeBg: "#FCF3DB",
+          badgeBorder: "#EEDDB3",
+          badgeColor: "#8E6B2B",
+          isBatteryNode: true
+        },
+        {
+          id: "1945",
+          start: "19:45",
+          end: "21:45",
+          durationLabel: "2h",
+          capsuleHeight: 72,
+          title: "晚间纯净窗口",
+          desc: "属于自己的无打扰整块时间，轻盈投入",
+          icon: "leaf",
+          capsuleBg: "#E3F0E4",
+          capsuleBorder: "#CBE0CD",
+          iconColor: "#54805C",
+          checkColor: "#84B08C",
+          rowBg: "rgba(246, 251, 246, 0.92)",
+          hlBorder: "#D6E7D8",
+          hlShadow: "rgba(202, 224, 204, 0.3)",
+          cornerTapeBg: "rgba(208, 229, 210, 0.72)",
+          badge: "纯净窗口",
+          badgeBg: "#EAF5EB",
+          badgeBorder: "#CCE2CE",
+          badgeColor: "#497351",
+          isEveningNode: true
+        },
+        {
+          id: "2145",
+          start: "21:45",
+          end: "23:20",
+          durationLabel: "1h 35m",
+          capsuleHeight: 54,
+          title: "柔和慢放",
+          desc: "洗漱、轻阅读或随意放空，不再开启烧脑任务",
+          icon: "tea",
+          capsuleBg: "#F6EFE7",
+          capsuleBorder: "#E7DDD2",
+          iconColor: "#887668",
+          checkColor: "#C5B4A5",
+          rowBg: "transparent",
+          badge: null
+        },
+        {
+          id: "2320",
+          start: "23:20",
+          end: "00:00",
+          durationLabel: "40m",
+          capsuleHeight: 48,
+          title: "离屏拐点 · 手机放到床外",
+          desc: "调暗灯光、放下屏幕，00:00 前自然入睡",
+          icon: "moon",
+          capsuleBg: "#ECE7F6",
+          capsuleBorder: "#D9D0EA",
+          iconColor: "#705F96",
+          checkColor: "#9E8EC4",
+          rowBg: "rgba(249, 247, 253, 0.92)",
+          hlBorder: "#E0D9EE",
+          hlShadow: "rgba(214, 204, 234, 0.3)",
+          badge: "离屏拐点",
+          badgeBg: "#F2EEFA",
+          badgeBorder: "#DDD5EE",
+          badgeColor: "#635389"
+        }
+      ];
+
+      function getDefaultState() {
+        return {
+          mainTask: "",
+          mantraIndex: 0,
+          battery: "full",
+          eveningPlan: "",
+          checked: {}
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            mainTask: typeof parsed.mainTask === "string" ? parsed.mainTask : "",
+            mantraIndex:
+              typeof parsed.mantraIndex === "number" && parsed.mantraIndex >= 0
+                ? parsed.mantraIndex % MANTRAS.length
+                : 0,
+            battery: BATTERY_MODES[parsed.battery] ? parsed.battery : "full",
+            eveningPlan: typeof parsed.eveningPlan === "string" ? parsed.eveningPlan : "",
+            checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {}
+          };
+        } catch (err) {
+          return getDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // 忽略隐私模式下 localStorage 限制
+        }
+      }
+
+      function renderWeekHeader() {
+        const now = new Date();
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const monthLabel = document.getElementById("monthLabel");
+        monthLabel.textContent = `${now.getFullYear()} · ${months[now.getMonth()]}`;
+
+        const weekStrip = document.getElementById("weekStrip");
+        const dayNames = ["一", "二", "三", "四", "五", "六", "日"];
+        const jsDay = now.getDay();
+        const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
+        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
+
+        weekStrip.innerHTML = "";
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+          const isToday =
+            d.getFullYear() === now.getFullYear() &&
+            d.getMonth() === now.getMonth() &&
+            d.getDate() === now.getDate();
+
+          const cell = document.createElement("div");
+          cell.className = isToday
+            ? "flex flex-col items-center justify-center py-1.5 rounded-2xl bg-[#FFFEFB] border border-[#E2A59F]/45 text-[#BC6760] shadow-[1.5px_2px_0_rgba(168,100,94,0.12)]"
+            : "flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#6C4643]";
+
+          cell.innerHTML = `
+            <span class="text-[11px] font-medium ${isToday ? "text-[#C97B74]" : "text-[#7F5551]"}">${dayNames[i]}</span>
+            <span class="font-hand text-[19px] font-bold tabular-nums mt-0.5 leading-none">${d.getDate()}</span>
+            <span class="w-1.5 h-1.5 rounded-full mt-1 ${isToday ? "bg-[#EA9E98]" : "bg-transparent"}"></span>
+          `;
+          weekStrip.appendChild(cell);
+        }
+      }
+
+      function updateProgress() {
+        const total = SCHEDULE.length;
+        const doneCount = SCHEDULE.reduce((acc, item) => acc + (state.checked[item.id] ? 1 : 0), 0);
+        const pill = document.getElementById("progressPill");
+        pill.textContent = `${doneCount} / ${total}`;
+      }
+
+      function renderMantra() {
+        const el = document.getElementById("mantraText");
+        el.textContent = MANTRAS[state.mantraIndex % MANTRAS.length];
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderTimeline() {
+        const container = document.getElementById("timelineContainer");
+        container.innerHTML = "";
+
+        SCHEDULE.forEach((item) => {
+          const isDone = Boolean(state.checked[item.id]);
+          const isHighlight = item.rowBg !== "transparent";
+          const row = document.createElement("article");
+          row.className = `timeline-row${isHighlight ? " is-highlight" : ""}${isDone ? " is-done" : ""}`;
+          row.dataset.id = item.id;
+
+          let displayTitle = item.title;
+          let displayDesc = item.desc;
+
+          if (item.isCoreMain && state.mainTask.trim()) {
+            displayTitle = state.mainTask.trim();
+          }
+
+          if (item.isBatteryNode) {
+            const mode = BATTERY_MODES[state.battery] || BATTERY_MODES.full;
+            displayTitle = mode.title;
+            displayDesc = mode.desc;
+          }
+
+          let extraControlsHtml = "";
+          if (item.isBatteryNode) {
+            const buttonsHtml = Object.entries(BATTERY_MODES)
+              .map(([key, cfg]) => {
+                const active = state.battery === key ? " is-active" : "";
+                return `<button type="button" class="battery-btn${active}" data-battery="${key}" aria-pressed="${state.battery === key}">${cfg.label}</button>`;
+              })
+              .join("");
+
+            extraControlsHtml = `
+              <div class="mt-2.5 flex items-center flex-wrap gap-2">
+                <div class="battery-seg" role="group" aria-label="下班电量档位">
+                  ${buttonsHtml}
+                </div>
+              </div>
+            `;
+          }
+
+          if (item.isEveningNode) {
+            extraControlsHtml = `
+              <div class="mt-2">
+                <input
+                  id="eveningPlanInput"
+                  type="text"
+                  maxlength="60"
+                  value="${escapeHtml(state.eveningPlan)}"
+                  placeholder="今晚打算..."
+                  class="journal-input text-[13px] py-1 text-[#3D332C]"
+                  autocomplete="off"
+                />
+              </div>
+            `;
+          }
+
+          const badgeHtml = item.badge
+            ? `<span class="badge-pill inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wide shrink-0" style="background-color:${item.badgeBg};--badge-border:${item.badgeBorder};color:${item.badgeColor};">${item.badge}</span>`
+            : "";
+
+          const cornerTapeHtml = item.cornerTapeBg
+            ? `<div class="row-corner-tape" style="background-color:${item.cornerTapeBg};" aria-hidden="true"></div>`
+            : "";
+
+          const backdropStyle = isHighlight
+            ? `background-color:${item.rowBg};--hl-border:${item.hlBorder};--hl-shadow:${item.hlShadow};`
+            : `background-color:transparent;`;
+
+          row.innerHTML = `
+            <div class="row-backdrop" style="${backdropStyle}"></div>
+            ${cornerTapeHtml}
+
+            <div class="node-col">
+              <div class="spine-line" aria-hidden="true"></div>
+              <div
+                class="node-capsule"
+                style="height:${item.capsuleHeight}px;background-color:${item.capsuleBg};--cap-border:${item.capsuleBorder};color:${item.iconColor};"
+                aria-hidden="true"
+              >
+                ${ICONS[item.icon]}
+              </div>
+            </div>
+
+            <div class="content-col">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11.5px] font-semibold tabular-nums text-[#7C7066]">${item.start} – ${item.end}</span>
+                <span class="text-[11px] tabular-nums text-[#8A7E74]">${item.durationLabel}</span>
+                ${badgeHtml}
+              </div>
+
+              <h2 class="row-title text-[14.5px] sm:text-[15px] font-semibold text-[#473E38] leading-snug mt-0.5 break-words">${escapeHtml(displayTitle)}</h2>
+
+              <p class="row-sub text-[12.5px] text-[#756A61] leading-relaxed mt-0.5 break-words">${escapeHtml(displayDesc)}</p>
+
+              ${extraControlsHtml}
+            </div>
+
+            <div class="check-col">
+              <button
+                type="button"
+                class="circle-check"
+                style="--check-color:${item.checkColor};"
+                data-check-id="${item.id}"
+                aria-pressed="${isDone}"
+                aria-label="标记「${escapeHtml(displayTitle)}」为${isDone ? "未完成" : "已完成"}"
+              >
+                <svg class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </button>
+            </div>
+          `;
+
+          container.appendChild(row);
+        });
+
+        const eveningInput = document.getElementById("eveningPlanInput");
+        if (eveningInput) {
+          eveningInput.addEventListener("input", (e) => {
+            state.eveningPlan = e.target.value;
+            saveState();
+          });
+        }
+
+        updateProgress();
+      }
+
+      function syncCoreMainTitle() {
+        const coreRow = document.querySelector('.timeline-row[data-id="0900"]');
+        if (!coreRow) return;
+        const nextTitle = state.mainTask.trim() || "今日唯一主线";
+        const titleEl = coreRow.querySelector(".row-title");
+        if (titleEl) titleEl.textContent = nextTitle;
+        const checkBtn = coreRow.querySelector(".circle-check");
+        if (checkBtn) {
+          const isDone = Boolean(state.checked["0900"]);
+          checkBtn.setAttribute("aria-label", `标记「${nextTitle}」为${isDone ? "未完成" : "已完成"}`);
+        }
+      }
+
+      function updateBatteryUI(modeKey) {
+        if (!BATTERY_MODES[modeKey]) return;
+        state.battery = modeKey;
+        saveState();
+
+        const row = document.querySelector('.timeline-row[data-id="1800"]');
+        if (!row) return;
+        const mode = BATTERY_MODES[modeKey];
+        const titleEl = row.querySelector(".row-title");
+        const descEl = row.querySelector(".row-sub");
+        if (titleEl) titleEl.textContent = mode.title;
+        if (descEl) descEl.textContent = mode.desc;
+        const checkBtn = row.querySelector(".circle-check");
+        if (checkBtn) {
+          const isDone = Boolean(state.checked["1800"]);
+          checkBtn.setAttribute("aria-label", `标记「${mode.title}」为${isDone ? "未完成" : "已完成"}`);
+        }
+
+        row.querySelectorAll(".battery-btn").forEach((btn) => {
+          const isActive = btn.dataset.battery === modeKey;
+          btn.classList.toggle("is-active", isActive);
+          btn.setAttribute("aria-pressed", String(isActive));
+        });
+      }
+
+      function buildPlainSummary() {
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        const batteryCfg = BATTERY_MODES[state.battery] || BATTERY_MODES.full;
+
+        const lines = [
+          `📅 ${dateStr} · 早 9 晚 6 低损耗手帐日程`,
+          `🎯 今日唯一主线：${state.mainTask.trim() || "（待定）"}`,
+          `🔋 18:00 电量档位：${batteryCfg.label}（${batteryCfg.title}）`,
+          `🌿 19:45 今晚打算：${state.eveningPlan.trim() || "（留白）"}`,
+          ""
+        ];
+
+        SCHEDULE.forEach((item) => {
+          const mark = state.checked[item.id] ? "[x]" : "[ ]";
+          let title = item.title;
+          if (item.isCoreMain && state.mainTask.trim()) title = state.mainTask.trim();
+          if (item.isBatteryNode) title = batteryCfg.title;
+          lines.push(`${mark} ${item.start}-${item.end} ${title}`);
+        });
+
+        return lines.join("\n");
+      }
+
+      function initEvents() {
+        const mainTaskInput = document.getElementById("mainTaskInput");
+        mainTaskInput.value = state.mainTask;
+        mainTaskInput.addEventListener("input", (e) => {
+          state.mainTask = e.target.value;
+          saveState();
+          syncCoreMainTitle();
+        });
+
+        document.getElementById("nextMantraBtn").addEventListener("click", () => {
+          state.mantraIndex = (state.mantraIndex + 1) % MANTRAS.length;
+          saveState();
+          renderMantra();
+        });
+
+        document.getElementById("timelineContainer").addEventListener("click", (e) => {
+          const checkBtn = e.target.closest(".circle-check");
+          if (checkBtn) {
+            const id = checkBtn.dataset.checkId;
+            const nextDone = !state.checked[id];
+            state.checked[id] = nextDone;
+            saveState();
+
+            const row = checkBtn.closest(".timeline-row");
+            if (row) row.classList.toggle("is-done", nextDone);
+            checkBtn.setAttribute("aria-pressed", String(nextDone));
+            updateProgress();
+            return;
+          }
+
+          const batteryBtn = e.target.closest(".battery-btn");
+          if (batteryBtn) {
+            updateBatteryUI(batteryBtn.dataset.battery);
+          }
+        });
+
+        const copyBtn = document.getElementById("copyBtn");
+        const copyBtnText = document.getElementById("copyBtnText");
+        let copyTimer = null;
+        copyBtn.addEventListener("click", async () => {
+          const text = buildPlainSummary();
+          let copied = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              copied = true;
+            }
+          } catch (_) {
+            copied = false;
+          }
+
+          if (!copied) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand("copy");
+              copied = true;
+            } catch (_) {
+              copied = false;
+            }
+            document.body.removeChild(ta);
+          }
+
+          copyBtnText.textContent = copied ? "已复制 ✓" : "复制失败";
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            copyBtnText.textContent = "复制";
+          }, 1800);
+        });
+
+        document.getElementById("printBtn").addEventListener("click", () => {
+          window.print();
+        });
+
+        const resetBtn = document.getElementById("resetBtn");
+        const resetPopover = document.getElementById("resetPopover");
+        const cancelResetBtn = document.getElementById("cancelResetBtn");
+        const confirmResetBtn = document.getElementById("confirmResetBtn");
+
+        function closePopover() {
+          resetPopover.classList.add("hidden");
+          resetBtn.setAttribute("aria-expanded", "false");
+        }
+
+        function togglePopover() {
+          const isHidden = resetPopover.classList.contains("hidden");
+          if (isHidden) {
+            resetPopover.classList.remove("hidden");
+            resetBtn.setAttribute("aria-expanded", "true");
+          } else {
+            closePopover();
+          }
+        }
+
+        resetBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          togglePopover();
+        });
+
+        cancelResetBtn.addEventListener("click", closePopover);
+
+        confirmResetBtn.addEventListener("click", () => {
+          state = getDefaultState();
+          saveState();
+          mainTaskInput.value = "";
+          renderMantra();
+          renderTimeline();
+          closePopover();
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!resetPopover.classList.contains("hidden") && !resetPopover.contains(e.target) && e.target !== resetBtn) {
+            closePopover();
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closePopover();
+        });
+      }
+
+      renderWeekHeader();
+      renderMantra();
+      renderTimeline();
+      initEvents();
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
