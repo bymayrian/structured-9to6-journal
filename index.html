@@ -46,12 +46,15 @@
       --tape-right-bg: rgba(218, 236, 219, 0.85);
       --tape-right-edge: rgba(142, 174, 146, 0.24);
       --now-bg: rgba(245, 194, 189, 0.14);
-      --now-border: rgba(221, 146, 139, 0.62);
+      --now-border: rgba(218, 134, 126, 0.82);
+      --now-glow: rgba(226, 146, 138, 0.24);
       --now-ring: rgba(245, 194, 189, 0.45);
       --now-pill-bg: #FDECE9;
       --now-pill-border: #F2CFC9;
       --now-pill-ink: #A3534B;
       --now-dot: #DF867F;
+      --now-bar-track: rgba(226, 180, 174, 0.28);
+      --spine-elapsed: #ECC0BB;
       --spine-color: #EAE2D9;
       --ink-primary: #473E38;
       --ink-secondary: #756A61;
@@ -230,53 +233,125 @@
       box-shadow: 1.5px 2px 0 var(--hl-shadow, transparent);
     }
 
-    /* 当前所在时间段高亮标记（轻盈柔框 + 胶囊光环 + 呼吸微点） */
+    /* 当前所在时间段：实线描边 + 轻浮起光晕 + 胶囊光环 + 实时进度条（拒绝虚线） */
     .timeline-row.is-now:not(.is-highlight) .row-backdrop {
-      background-color: var(--now-bg) !important;
-      border: 1px dashed var(--now-border);
+      background-color: #FFFEFC !important;
+      border: 1.5px solid var(--now-border);
+      box-shadow: 0 8px 22px -12px var(--now-glow), 0 0 0 3px var(--now-bg);
     }
 
     .timeline-row.is-now.is-highlight .row-backdrop {
       border: 1.5px solid var(--now-border);
-      box-shadow: 0 0 0 2.5px var(--now-ring), 1.5px 2px 0 var(--hl-shadow, transparent);
+      box-shadow: 0 8px 22px -12px var(--now-glow), 0 0 0 3px var(--now-bg);
     }
 
     .timeline-row.is-now .node-capsule {
-      box-shadow: 0 0 0 3px var(--now-ring);
+      border-color: var(--now-border);
+      box-shadow: 0 0 0 3.5px var(--now-ring);
+    }
+
+    /* 三态时态感知：已过去时段轻柔退后，突出「正在进行」与「未开始」 */
+    .timeline-row.is-past .spine-line {
+      background-color: var(--spine-elapsed);
+    }
+
+    .timeline-row.is-now .spine-line {
+      background: linear-gradient(to bottom, var(--spine-elapsed) 0%, var(--spine-elapsed) 50%, var(--spine-color) 50%, var(--spine-color) 100%);
+    }
+
+    .timeline-row.is-past:not(.is-done) .node-capsule {
+      opacity: 0.78;
+    }
+
+    .timeline-row.is-past:not(.is-done) .row-title {
+      color: #6B615A;
+    }
+
+    .timeline-row.is-past:not(.is-done) .row-sub {
+      opacity: 0.82;
     }
 
     .now-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
+      gap: 5px;
+      padding: 2px 8px;
       border-radius: 9999px;
       font-size: 10.5px;
       font-weight: 600;
-      line-height: 1.2;
+      line-height: 1.25;
       background-color: var(--now-pill-bg);
       border: 1px solid var(--now-pill-border);
       color: var(--now-pill-ink);
       white-space: nowrap;
     }
 
+    .now-dot-wrap {
+      position: relative;
+      display: inline-flex;
+      width: 7px;
+      height: 7px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .now-dot-ping {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: var(--now-dot);
+      opacity: 0.55;
+      animation: nowPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
     .now-dot {
+      position: relative;
       width: 6px;
       height: 6px;
       border-radius: 9999px;
       background-color: var(--now-dot);
-      animation: softPulse 2.1s ease-in-out infinite;
     }
 
-    @keyframes softPulse {
-      0%, 100% {
-        opacity: 1;
+    @keyframes nowPing {
+      0% {
         transform: scale(1);
+        opacity: 0.65;
       }
-      50% {
-        opacity: 0.45;
-        transform: scale(0.82);
+      75%, 100% {
+        transform: scale(2.2);
+        opacity: 0;
       }
+    }
+
+    /* 当前时段内部实时进度条 */
+    .now-progress-wrap {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .now-progress-track {
+      flex: 1;
+      height: 4px;
+      border-radius: 9999px;
+      background-color: var(--now-bar-track);
+      overflow: hidden;
+    }
+
+    .now-progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background-color: var(--now-dot);
+      transition: width 0.5s ease;
+    }
+
+    .now-progress-pct {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--now-pill-ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     /* 月度皮肤切换气泡 */
@@ -1209,11 +1284,14 @@
         root.setProperty("--tape-right-edge", skin.tapeRightEdge);
         root.setProperty("--now-bg", skin.nowBg);
         root.setProperty("--now-border", skin.nowBorder);
+        root.setProperty("--now-glow", skin.nowRing);
         root.setProperty("--now-ring", skin.nowRing);
         root.setProperty("--now-pill-bg", skin.nowPillBg);
         root.setProperty("--now-pill-border", skin.nowPillBorder);
         root.setProperty("--now-pill-ink", skin.nowPillInk);
         root.setProperty("--now-dot", skin.nowDot);
+        root.setProperty("--now-bar-track", skin.nowRing);
+        root.setProperty("--spine-elapsed", skin.bar);
 
         const badge = document.getElementById("skinNameBadge");
         if (badge) {
@@ -1252,28 +1330,65 @@
         return `剩 ${m}m`;
       }
 
-      function getCurrentSlotInfo() {
+      let lastRenderedDateKey = "";
+
+      function getLocalDateKey(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function getTemporalSnapshot() {
         const now = new Date();
-        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const nowMins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+        const map = {};
+
         for (const item of SCHEDULE) {
           const s = parseMinutes(item.start, false);
           const e = parseMinutes(item.end, true);
-          if (nowMins >= s && nowMins < e) {
-            return { id: item.id, remainText: formatRemain(e - nowMins) };
+          if (nowMins >= e) {
+            map[item.id] = { phase: "past", remainText: "", pct: 100 };
+          } else if (nowMins >= s && nowMins < e) {
+            const total = Math.max(1, e - s);
+            const elapsed = Math.max(0, nowMins - s);
+            const pct = Math.min(99, Math.max(1, Math.round((elapsed / total) * 100)));
+            const remainMins = Math.ceil(e - nowMins);
+            map[item.id] = { phase: "now", remainText: formatRemain(remainMins), pct };
+          } else {
+            map[item.id] = { phase: "upcoming", remainText: "", pct: 0 };
           }
         }
-        return { id: null, remainText: "" };
+        return { dateKey: getLocalDateKey(now), map };
       }
 
-      function updateCurrentSlotHighlight() {
-        const { id: activeId, remainText } = getCurrentSlotInfo();
+      function updateTemporalState() {
+        const { dateKey, map } = getTemporalSnapshot();
+
+        // 跨零点或跨月时自动刷新周历高亮与月度皮肤
+        if (lastRenderedDateKey && lastRenderedDateKey !== dateKey) {
+          applyMonthlySkin();
+          renderWeekHeader();
+        }
+        lastRenderedDateKey = dateKey;
+
         document.querySelectorAll(".timeline-row").forEach((row) => {
-          const isNow = activeId && row.dataset.id === activeId;
-          row.classList.toggle("is-now", Boolean(isNow));
+          const info = map[row.dataset.id] || { phase: "upcoming", remainText: "", pct: 0 };
+          const isPast = info.phase === "past";
+          const isNow = info.phase === "now";
+
+          row.classList.toggle("is-past", isPast);
+          row.classList.toggle("is-now", isNow);
+          row.classList.toggle("is-upcoming", info.phase === "upcoming");
+
           const slotEl = row.querySelector(".now-slot-anchor");
           if (slotEl) {
             slotEl.innerHTML = isNow
-              ? `<span class="now-pill"><span class="now-dot" aria-hidden="true"></span><span>此刻 · ${remainText}</span></span>`
+              ? `<span class="now-pill"><span class="now-dot-wrap" aria-hidden="true"><span class="now-dot-ping"></span><span class="now-dot"></span></span><span>正在进行 · ${info.remainText}</span></span>`
+              : "";
+          }
+
+          const barEl = row.querySelector(".now-progress-anchor");
+          if (barEl) {
+            barEl.innerHTML = isNow
+              ? `<div class="now-progress-wrap" aria-label="当前时段进度 ${info.pct}%"><div class="now-progress-track"><div class="now-progress-fill" style="width:${info.pct}%;"></div></div><span class="now-progress-pct">${info.pct}%</span></div>`
               : "";
           }
         });
@@ -1436,6 +1551,8 @@
 
               <p class="row-sub text-[12.5px] text-[#756A61] leading-relaxed mt-0.5 break-words">${escapeHtml(displayDesc)}</p>
 
+              <div class="now-progress-anchor"></div>
+
               ${extraControlsHtml}
             </div>
 
@@ -1467,7 +1584,7 @@
         }
 
         updateProgress();
-        updateCurrentSlotHighlight();
+        updateTemporalState();
       }
 
       function syncCoreMainTitle() {
@@ -1709,14 +1826,19 @@
           }
         });
 
-        // 每 30 秒及切回页面时刷新「当前时间段」高亮与剩余时长
-        setInterval(updateCurrentSlotHighlight, 30000);
+        // 每 10 秒及切回前台/聚焦/恢复联网时实时更新时态、进度条与跨天日期
+        setInterval(updateTemporalState, 10000);
+
+        function refreshLiveState() {
+          applyMonthlySkin();
+          updateTemporalState();
+        }
+
         document.addEventListener("visibilitychange", () => {
-          if (!document.hidden) {
-            applyMonthlySkin();
-            updateCurrentSlotHighlight();
-          }
+          if (!document.hidden) refreshLiveState();
         });
+        window.addEventListener("pageshow", refreshLiveState);
+        window.addEventListener("focus", refreshLiveState);
       }
 
       applyMonthlySkin();
@@ -1726,8 +1848,24 @@
       initEvents();
 
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1")) {
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {});
+          navigator.serviceWorker
+            .register("./sw.js", { updateViaCache: "none" })
+            .then((reg) => {
+              reg.update().catch(() => {});
+              document.addEventListener("visibilitychange", () => {
+                if (!document.hidden) reg.update().catch(() => {});
+              });
+              window.addEventListener("pageshow", () => reg.update().catch(() => {}));
+            })
+            .catch(() => {});
         });
       }
     })();
