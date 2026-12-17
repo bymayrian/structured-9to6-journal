@@ -1288,7 +1288,9 @@
       }
 
       let state = loadState();
-      const CLOUD_SYNC_ENABLED = location.protocol === "https:" && location.hostname.endsWith(".workers.dev");
+      const CLOUD_SYNC_ENABLED =
+        location.protocol === "https:" &&
+        (location.hostname.endsWith(".pages.dev") || location.hostname.endsWith(".workers.dev"));
       let cloudPushTimer = null;
       let pendingCloudPush = false;
 
