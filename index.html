@@ -331,118 +331,65 @@
       }
     }
 
-    /* 当前时段内部：手帐流逝时间尺（水彩渐变流光 + 呼吸时间珠 + 点状剩余轨道） */
+    /* 当前时段内部：极轻盈哑光手帐时间尺（与整页韩系纸感统一） */
     .now-progress-wrap {
-      margin-top: 10px;
+      margin-top: 9px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .now-ruler-time {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 500;
       font-variant-numeric: tabular-nums;
-      color: #9A8D82;
+      color: #A3968B;
       white-space: nowrap;
       line-height: 1;
     }
 
     .now-ruler-time.is-end {
-      color: var(--now-pill-ink);
-      opacity: 0.85;
+      color: #8E8075;
     }
 
     .now-progress-track {
       position: relative;
       flex: 1;
-      height: 6px;
+      height: 3px;
       border-radius: 9999px;
-      background-color: color-mix(in srgb, var(--now-dot) 9%, transparent);
-      background-image: radial-gradient(color-mix(in srgb, var(--now-dot) 32%, transparent) 1px, transparent 1px);
-      background-size: 8px 6px;
+      background-color: transparent;
+      background-image: radial-gradient(color-mix(in srgb, var(--now-dot) 30%, transparent) 1px, transparent 1px);
+      background-size: 7px 3px;
       background-position: 0 center;
     }
 
     .now-progress-fill {
       position: relative;
       height: 100%;
-      min-width: 6px;
+      min-width: 4px;
       border-radius: 9999px;
-      background: linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--coral-bar) 55%, transparent) 0%,
-        color-mix(in srgb, var(--now-dot) 78%, white 22%) 62%,
-        var(--now-dot) 100%
-      );
+      background-color: var(--coral-bar);
       transition: width 0.9s linear;
-    }
-
-    .now-progress-shimmer {
-      position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .now-progress-shimmer::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 42%;
-      left: -45%;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(255, 255, 255, 0.72) 50%,
-        transparent 100%
-      );
-      animation: timeFlowShimmer 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-
-    @keyframes timeFlowShimmer {
-      0% {
-        left: -45%;
-      }
-      100% {
-        left: 115%;
-      }
     }
 
     .now-progress-bead {
       position: absolute;
-      right: -5px;
+      right: -3px;
       top: 50%;
       transform: translateY(-50%);
-      width: 10px;
-      height: 10px;
+      width: 6px;
+      height: 6px;
       border-radius: 9999px;
       background-color: var(--now-dot);
-      border: 2px solid #FFFEFC;
-      box-shadow: 0 0 8px 1px color-mix(in srgb, var(--now-dot) 55%, transparent);
-      z-index: 2;
+      animation: quietBreath 2.6s ease-in-out infinite;
     }
 
-    .now-progress-bead::after {
-      content: "";
-      position: absolute;
-      inset: -3px;
-      border-radius: 9999px;
-      border: 1.5px solid var(--now-dot);
-      opacity: 0.55;
-      animation: beadRipple 2.2s ease-out infinite;
-    }
-
-    @keyframes beadRipple {
-      0% {
-        transform: scale(0.9);
-        opacity: 0.6;
+    @keyframes quietBreath {
+      0%, 100% {
+        opacity: 1;
       }
-      100% {
-        transform: scale(2.1);
-        opacity: 0;
+      50% {
+        opacity: 0.45;
       }
     }
 
@@ -1506,7 +1453,6 @@
                     <span class="now-ruler-time">${info.start}</span>
                     <div class="now-progress-track">
                       <div class="now-progress-fill" style="width:${info.pct.toFixed(2)}%;">
-                        <div class="now-progress-shimmer" aria-hidden="true"></div>
                         <span class="now-progress-bead" aria-hidden="true"></span>
                       </div>
                     </div>
