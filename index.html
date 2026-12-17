@@ -331,35 +331,119 @@
       }
     }
 
-    /* 当前时段内部实时进度条 */
+    /* 当前时段内部：手帐流逝时间尺（水彩渐变流光 + 呼吸时间珠 + 点状剩余轨道） */
     .now-progress-wrap {
-      margin-top: 8px;
+      margin-top: 10px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
+    .now-ruler-time {
+      font-size: 10.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: #9A8D82;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .now-ruler-time.is-end {
+      color: var(--now-pill-ink);
+      opacity: 0.85;
+    }
+
     .now-progress-track {
+      position: relative;
       flex: 1;
-      height: 4px;
+      height: 6px;
       border-radius: 9999px;
-      background-color: var(--now-bar-track);
-      overflow: hidden;
+      background-color: color-mix(in srgb, var(--now-dot) 9%, transparent);
+      background-image: radial-gradient(color-mix(in srgb, var(--now-dot) 32%, transparent) 1px, transparent 1px);
+      background-size: 8px 6px;
+      background-position: 0 center;
     }
 
     .now-progress-fill {
+      position: relative;
       height: 100%;
+      min-width: 6px;
       border-radius: 9999px;
-      background-color: var(--now-dot);
-      transition: width 0.5s ease;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--coral-bar) 55%, transparent) 0%,
+        color-mix(in srgb, var(--now-dot) 78%, white 22%) 62%,
+        var(--now-dot) 100%
+      );
+      transition: width 0.9s linear;
     }
 
-    .now-progress-pct {
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--now-pill-ink);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+    .now-progress-shimmer {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .now-progress-shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 42%;
+      left: -45%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.72) 50%,
+        transparent 100%
+      );
+      animation: timeFlowShimmer 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes timeFlowShimmer {
+      0% {
+        left: -45%;
+      }
+      100% {
+        left: 115%;
+      }
+    }
+
+    .now-progress-bead {
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: var(--now-dot);
+      border: 2px solid #FFFEFC;
+      box-shadow: 0 0 8px 1px color-mix(in srgb, var(--now-dot) 55%, transparent);
+      z-index: 2;
+    }
+
+    .now-progress-bead::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--now-dot);
+      opacity: 0.55;
+      animation: beadRipple 2.2s ease-out infinite;
+    }
+
+    @keyframes beadRipple {
+      0% {
+        transform: scale(0.9);
+        opacity: 0.6;
+      }
+      100% {
+        transform: scale(2.1);
+        opacity: 0;
+      }
     }
 
     /* 月度皮肤切换气泡 */
@@ -1329,13 +1413,17 @@
         return h * 60 + m;
       }
 
-      function formatRemain(mins) {
-        if (mins <= 0) return "即将结束";
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
+      function formatRemainSeconds(totalSeconds) {
+        const secs = Math.max(0, Math.floor(totalSeconds));
+        if (secs <= 0) return "即将结束";
+        const h = Math.floor(secs / 3600);
+        const m = Math.floor((secs % 3600) / 60);
+        const s = secs % 60;
         if (h > 0 && m > 0) return `剩 ${h}h ${m}m`;
         if (h > 0) return `剩 ${h}h`;
-        return `剩 ${m}m`;
+        if (m >= 10) return `剩 ${m}m`;
+        if (m > 0) return `剩 ${m}m ${String(s).padStart(2, "0")}s`;
+        return `剩 ${s}s`;
       }
 
       let lastRenderedDateKey = "";
@@ -1346,22 +1434,27 @@
 
       function getTemporalSnapshot() {
         const now = new Date();
-        const nowMins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+        const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
         const map = {};
 
         for (const item of SCHEDULE) {
-          const s = parseMinutes(item.start, false);
-          const e = parseMinutes(item.end, true);
-          if (nowMins >= e) {
-            map[item.id] = { phase: "past", remainText: "", pct: 100 };
-          } else if (nowMins >= s && nowMins < e) {
+          const s = parseMinutes(item.start, false) * 60;
+          const e = parseMinutes(item.end, true) * 60;
+          if (nowSecs >= e) {
+            map[item.id] = { phase: "past", remainText: "", pct: 100, start: item.start, end: item.end };
+          } else if (nowSecs >= s && nowSecs < e) {
             const total = Math.max(1, e - s);
-            const elapsed = Math.max(0, nowMins - s);
-            const pct = Math.min(99, Math.max(1, Math.round((elapsed / total) * 100)));
-            const remainMins = Math.ceil(e - nowMins);
-            map[item.id] = { phase: "now", remainText: formatRemain(remainMins), pct };
+            const elapsed = Math.max(0, nowSecs - s);
+            const pct = Math.min(99.5, Math.max(1.5, (elapsed / total) * 100));
+            map[item.id] = {
+              phase: "now",
+              remainText: formatRemainSeconds(e - nowSecs),
+              pct,
+              start: item.start,
+              end: item.end
+            };
           } else {
-            map[item.id] = { phase: "upcoming", remainText: "", pct: 0 };
+            map[item.id] = { phase: "upcoming", remainText: "", pct: 0, start: item.start, end: item.end };
           }
         }
         return { dateKey: getLocalDateKey(now), map };
@@ -1378,7 +1471,7 @@
         lastRenderedDateKey = dateKey;
 
         document.querySelectorAll(".timeline-row").forEach((row) => {
-          const info = map[row.dataset.id] || { phase: "upcoming", remainText: "", pct: 0 };
+          const info = map[row.dataset.id] || { phase: "upcoming", remainText: "", pct: 0, start: "", end: "" };
           const isPast = info.phase === "past";
           const isNow = info.phase === "now";
 
@@ -1388,16 +1481,44 @@
 
           const slotEl = row.querySelector(".now-slot-anchor");
           if (slotEl) {
-            slotEl.innerHTML = isNow
-              ? `<span class="now-pill"><span class="now-dot-wrap" aria-hidden="true"><span class="now-dot-ping"></span><span class="now-dot"></span></span><span>正在进行 · ${info.remainText}</span></span>`
-              : "";
+            if (isNow) {
+              let labelEl = slotEl.querySelector(".now-remain-label");
+              if (!labelEl) {
+                slotEl.innerHTML = `<span class="now-pill"><span class="now-dot-wrap" aria-hidden="true"><span class="now-dot-ping"></span><span class="now-dot"></span></span><span class="now-remain-label"></span></span>`;
+                labelEl = slotEl.querySelector(".now-remain-label");
+              }
+              const nextText = `正在进行 · ${info.remainText}`;
+              if (labelEl && labelEl.textContent !== nextText) {
+                labelEl.textContent = nextText;
+              }
+            } else if (slotEl.innerHTML !== "") {
+              slotEl.innerHTML = "";
+            }
           }
 
           const barEl = row.querySelector(".now-progress-anchor");
           if (barEl) {
-            barEl.innerHTML = isNow
-              ? `<div class="now-progress-wrap" aria-label="当前时段进度 ${info.pct}%"><div class="now-progress-track"><div class="now-progress-fill" style="width:${info.pct}%;"></div></div><span class="now-progress-pct">${info.pct}%</span></div>`
-              : "";
+            if (isNow) {
+              let fillEl = barEl.querySelector(".now-progress-fill");
+              if (!fillEl) {
+                barEl.innerHTML = `
+                  <div class="now-progress-wrap" aria-label="当前时段流逝进度">
+                    <span class="now-ruler-time">${info.start}</span>
+                    <div class="now-progress-track">
+                      <div class="now-progress-fill" style="width:${info.pct.toFixed(2)}%;">
+                        <div class="now-progress-shimmer" aria-hidden="true"></div>
+                        <span class="now-progress-bead" aria-hidden="true"></span>
+                      </div>
+                    </div>
+                    <span class="now-ruler-time is-end">${info.end}</span>
+                  </div>
+                `;
+              } else {
+                fillEl.style.width = `${info.pct.toFixed(2)}%`;
+              }
+            } else if (barEl.innerHTML !== "") {
+              barEl.innerHTML = "";
+            }
           }
         });
       }
@@ -1834,8 +1955,8 @@
           }
         });
 
-        // 每 10 秒及切回前台/聚焦/恢复联网时实时更新时态、进度条与跨天日期
-        setInterval(updateTemporalState, 10000);
+        // 每秒平滑推进流逝时间尺与倒计时，切回前台/聚焦时立刻重算跨天与时态
+        setInterval(updateTemporalState, 1000);
 
         function refreshLiveState() {
           applyMonthlySkin();
