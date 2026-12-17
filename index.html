@@ -233,21 +233,29 @@
       box-shadow: 1.5px 2px 0 var(--hl-shadow, transparent);
     }
 
-    /* 当前所在时间段：实线描边 + 轻浮起光晕 + 胶囊光环 + 实时进度条（拒绝虚线） */
+    /* 当前所在时间段：实线描边 + 大范围高透明柔光漫散 + 实时进度条 */
+    .timeline-row.is-now {
+      z-index: 4;
+    }
+
     .timeline-row.is-now:not(.is-highlight) .row-backdrop {
       background-color: #FFFEFC !important;
       border: 1.5px solid var(--now-border);
-      box-shadow: 0 8px 22px -12px var(--now-glow), 0 0 0 3px var(--now-bg);
+      box-shadow:
+        0 0 28px 4px color-mix(in srgb, var(--now-dot) 18%, transparent),
+        0 10px 40px 2px color-mix(in srgb, var(--now-dot) 11%, transparent);
     }
 
     .timeline-row.is-now.is-highlight .row-backdrop {
       border: 1.5px solid var(--now-border);
-      box-shadow: 0 8px 22px -12px var(--now-glow), 0 0 0 3px var(--now-bg);
+      box-shadow:
+        0 0 28px 4px color-mix(in srgb, var(--now-dot) 18%, transparent),
+        0 10px 40px 2px color-mix(in srgb, var(--now-dot) 11%, transparent);
     }
 
     .timeline-row.is-now .node-capsule {
       border-color: var(--now-border);
-      box-shadow: 0 0 0 3.5px var(--now-ring);
+      box-shadow: 0 0 14px 2px color-mix(in srgb, var(--now-dot) 24%, transparent);
     }
 
     /* 三态时态感知：已过去时段轻柔退后，突出「正在进行」与「未开始」 */
