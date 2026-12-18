@@ -397,10 +397,10 @@
       opacity: 1;
     }
 
-    /* 顶部置顶便签盒：轻薄奶白便签 + 月度主题迷你胶带 */
+    /* 顶部置顶便签盒：轻薄奶黄便签 + 月度主题迷你胶带 */
     .pinned-memo {
       position: relative;
-      background-color: #FFFDF8;
+      background-color: #FFFBF1;
       border: 1px dashed #E8DAC7;
       border-radius: 20px;
       box-shadow: 1.5px 2px 0 rgba(232, 220, 204, 0.32);
@@ -433,10 +433,10 @@
       transition: background-color 0.25s ease;
     }
 
-    /* 顶部「今日小纸条」独立柔和提亮区 */
+    /* 顶部「今日小纸条」比外围奶黄浅一度的柔和提亮区 */
     .mantra-callout {
-      background-color: var(--now-pill-bg);
-      border: 1px solid var(--now-pill-border);
+      background-color: #FFFEFA;
+      border: 1px solid #EFE7DA;
       border-radius: 16px;
       transition: background-color 0.25s ease, border-color 0.25s ease;
     }
@@ -457,15 +457,16 @@
     }
 
     .mantra-tag {
-      background-color: rgba(255, 254, 251, 0.85);
-      border: 1px solid var(--now-pill-border);
-      color: var(--now-pill-ink);
+      background-color: #FAF5EC;
+      border: 1px solid #ECE2D4;
+      color: #7D6D60;
       cursor: pointer;
-      transition: background-color 0.16s ease, transform 0.14s ease;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
     }
 
     .mantra-tag:hover {
-      background-color: #FFFFFF;
+      background-color: #F4EDE2;
+      color: #54473D;
     }
 
     .mantra-tag:active {
@@ -473,15 +474,16 @@
     }
 
     .mantra-refresh-btn {
-      background-color: rgba(255, 254, 251, 0.85);
-      border: 1px solid var(--now-pill-border);
-      color: var(--now-pill-ink);
+      background-color: #FAF5EC;
+      border: 1px solid #ECE2D4;
+      color: #7D6D60;
       cursor: pointer;
-      transition: background-color 0.16s ease;
+      transition: background-color 0.16s ease, color 0.16s ease;
     }
 
     .mantra-refresh-btn:hover {
-      background-color: #FFFFFF;
+      background-color: #F4EDE2;
+      color: #54473D;
     }
 
     /* 小纸条提示词编辑气泡 */
@@ -1298,7 +1300,7 @@
               class="no-print mantra-refresh-btn text-[11.5px] font-medium px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap"
             >换一句 ↻</button>
           </div>
-          <p id="mantraText" class="text-[15px] font-medium leading-[1.6] break-words" style="color:var(--coral-ink);"></p>
+          <p id="mantraText" class="text-[15px] font-medium leading-[1.6] break-words text-[#4A3F38]"></p>
 
           <!-- 页内提示词编辑气泡 -->
           <div id="promptPopover" class="prompt-popover hidden no-print" role="dialog" aria-label="编辑小纸条提示词">
