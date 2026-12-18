@@ -843,7 +843,7 @@
             id="mainTaskInput"
             type="text"
             maxlength="60"
-            placeholder="写下今天唯一主线..."
+            placeholder="写下今天贯穿全天的主线..."
             class="journal-input text-[14.5px] sm:text-[15px] font-medium py-0.5"
             autocomplete="off"
           />
@@ -1076,8 +1076,8 @@
           end: "09:00",
           durationLabel: "30m",
           capsuleHeight: 40,
-          title: "通勤 · 定下今天唯一主线",
-          desc: "想清今天必须推进的那 1 件事 → 写进顶部 ONE THING",
+          title: "通勤 · 明确今天主线",
+          desc: "想清今天最该往前拱的 1 件事 → 写进顶部 ONE THING",
           icon: "walk",
           capsuleBg: "#F4EFE8",
           capsuleBorder: "#E5DDD3",
@@ -1092,8 +1092,8 @@
           end: "11:30",
           durationLabel: "2.5h",
           capsuleHeight: 74,
-          title: "今日唯一主线",
-          desc: "消息静音、关无关网页 → 连推 2 个番茄钟不切屏",
+          title: "上午深度推进",
+          desc: "消息静音、关无关网页 → 先啃今天最烧脑的那一块（优先推主线）",
           icon: "spark",
           capsuleBg: "#FBE5E1",
           capsuleBorder: "#F0CBC5",
@@ -1103,11 +1103,10 @@
           hlBorder: "#F3DBD7",
           hlShadow: "rgba(238, 206, 200, 0.32)",
           cornerTapeBg: "rgba(247, 207, 201, 0.72)",
-          badge: "唯一主线",
+          badge: "深度黄金块",
           badgeBg: "#FDECE9",
           badgeBorder: "#F2D1CB",
-          badgeColor: "#A6564E",
-          isCoreMain: true
+          badgeColor: "#A6564E"
         },
         {
           id: "1130",
@@ -1147,8 +1146,8 @@
           end: "17:30",
           durationLabel: "4h",
           capsuleHeight: 80,
-          title: "下午协同与常规交付",
-          desc: "先清会议/沟通/零碎工单 → 复杂任务拆成 25 分钟一小步",
+          title: "下午协同 · 穿插推进主线",
+          desc: "会议/沟通间隙继续穿插推主线 → 拆成 25 分钟小块，不被杂事吞掉",
           icon: "layers",
           capsuleBg: "#EEF1F7",
           capsuleBorder: "#DCE2EE",
@@ -1872,7 +1871,6 @@
         mainTaskInput.addEventListener("input", (e) => {
           state.mainTask = e.target.value;
           saveState();
-          syncCoreMainTitle();
         });
         mainTaskInput.addEventListener("blur", flushPendingCloudPush);
 
