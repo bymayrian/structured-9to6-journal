@@ -170,59 +170,78 @@
       box-shadow: 0.5px 1px 0 var(--btn-shadow);
     }
 
-    /* 双 Tab 切换条（今日日程 / 随手记，跟随 12 个月主题皮肤） */
-    .mode-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    /* 底部悬浮 iOS 新风格液态玻璃（Liquid Glass）纯图标切换胶囊 */
+    .floating-ios-dock {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
+      transform: translateX(-50%);
+      z-index: 42;
+      display: inline-flex;
+      align-items: center;
       gap: 4px;
-      padding: 4px;
+      padding: 5px;
       border-radius: 9999px;
-      background-color: #FAF6F0;
-      border: 1px solid #EFE7DC;
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow:
+        0 10px 30px -10px rgba(38, 36, 34, 0.14),
+        0 2px 8px -2px rgba(38, 36, 34, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(180, 168, 156, 0.14);
     }
 
-    .mode-tab-btn {
+    .dock-icon-btn {
+      position: relative;
+      width: 48px;
+      height: 38px;
+      border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 9999px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #7D7167;
+      color: rgba(114, 104, 96, 0.72);
       background: transparent;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+      padding: 0;
     }
 
-    .mode-tab-btn:hover {
+    .dock-icon-btn:hover {
       color: var(--ink-primary);
     }
 
-    .mode-tab-btn.is-active {
-      background-color: #FFFEFB;
-      color: var(--coral-ink);
-      font-weight: 600;
-      border-color: var(--now-pill-border);
-      box-shadow: 0 2px 8px -4px rgba(38, 38, 42, 0.12);
+    .dock-icon-btn:active {
+      transform: scale(0.93);
     }
 
-    .tab-count-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
+    .dock-icon-btn.is-active {
+      background: color-mix(in srgb, var(--coral-bar) 34%, rgba(255, 255, 255, 0.72));
+      color: var(--coral-ink);
+      border-color: rgba(255, 255, 255, 0.78);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 2px 6px -2px rgba(38, 36, 34, 0.09);
+    }
+
+    .dock-count-dot {
+      position: absolute;
+      top: 4px;
+      right: 7px;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 3.5px;
       border-radius: 9999px;
-      font-size: 10.5px;
-      font-weight: 600;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 14px;
+      text-align: center;
       font-variant-numeric: tabular-nums;
-      background-color: var(--now-pill-bg);
-      color: var(--now-pill-ink);
+      background-color: var(--now-dot);
+      color: #FFFEFB;
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.92);
     }
 
     /* 随手记待办列表 */
@@ -912,7 +931,7 @@
   </style>
 </head>
 <body class="min-h-screen py-6 px-3 sm:py-9 sm:px-5 flex justify-center items-start">
-  <main class="journal-sheet w-full max-w-[540px] pb-7">
+  <main class="journal-sheet w-full max-w-[540px] pb-20">
     <!-- 顶部纸胶带装饰 -->
     <div class="washi-tape washi-tape-left" aria-hidden="true"></div>
     <div class="washi-tape washi-tape-right" aria-hidden="true"></div>
@@ -1028,7 +1047,7 @@
       <div id="weekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
     </header>
 
-    <!-- 顶部吸顶锚点区：上方 ONE THING + 今日小纸条，下方 今日日程 / 随手记 双 Tab -->
+    <!-- 顶部吸顶锚点区：ONE THING + 今日小纸条 -->
     <div id="pinnedSentinel" class="h-px w-full pointer-events-none" aria-hidden="true"></div>
     <section id="pinnedSection" class="pinned-sticky px-4 sm:px-5">
       <div class="pinned-memo px-4 pt-4 pb-3.5">
@@ -1059,32 +1078,6 @@
           <p id="mantraText" class="text-[14px] sm:text-[14.5px] font-semibold leading-snug break-words" style="color:var(--coral-ink);"></p>
         </div>
       </div>
-
-      <nav class="no-print mt-3" aria-label="视图切换">
-        <div class="mode-tabs" role="tablist">
-          <button
-            id="tabScheduleBtn"
-            type="button"
-            role="tab"
-            aria-selected="true"
-            aria-controls="scheduleView"
-            class="mode-tab-btn is-active"
-          >
-            <span>今日日程</span>
-          </button>
-          <button
-            id="tabTodoBtn"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            aria-controls="todoView"
-            class="mode-tab-btn"
-          >
-            <span>随手记</span>
-            <span id="todoCountBadge" class="tab-count-pill hidden">0</span>
-          </button>
-        </div>
-      </nav>
     </section>
 
     <!-- Tab 1：今日日程（11时段时间轴） -->
@@ -1130,6 +1123,46 @@
       </div>
     </div>
   </main>
+
+  <!-- 底部悬浮 iOS 液态玻璃纯图标切换胶囊（日程 / 随手记） -->
+  <nav class="no-print floating-ios-dock" role="tablist" aria-label="视图切换">
+    <button
+      id="tabScheduleBtn"
+      type="button"
+      role="tab"
+      aria-selected="true"
+      aria-controls="scheduleView"
+      aria-label="今日日程"
+      title="今日日程"
+      class="dock-icon-btn is-active"
+    >
+      <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3.5" y="4.5" width="17" height="16" rx="4"></rect>
+        <path d="M8 2.8v3M16 2.8v3M3.5 9.5h17"></path>
+        <circle cx="8.5" cy="14" r="1" fill="currentColor" stroke="none"></circle>
+        <path d="M11.5 14h4.5"></path>
+      </svg>
+    </button>
+
+    <button
+      id="tabTodoBtn"
+      type="button"
+      role="tab"
+      aria-selected="false"
+      aria-controls="todoView"
+      aria-label="随手记待办"
+      title="随手记待办"
+      class="dock-icon-btn"
+    >
+      <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h7"></path>
+        <path d="M4.2 6.5l1.2 1.2 2.2-2.4"></path>
+        <circle cx="5.6" cy="12" r="1.4"></circle>
+        <circle cx="5.6" cy="17.5" r="1.4"></circle>
+      </svg>
+      <span id="todoCountBadge" class="dock-count-dot hidden">0</span>
+    </button>
+  </nav>
 
   <script>
     (function () {
