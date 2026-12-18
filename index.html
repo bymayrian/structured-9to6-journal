@@ -372,6 +372,61 @@
       background-color: #FFFEFB;
       border: 1px solid var(--now-pill-border);
       color: var(--now-pill-ink);
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.14s ease;
+    }
+
+    .mantra-tag:hover {
+      background-color: #FFFFFF;
+    }
+
+    .mantra-tag:active {
+      transform: scale(0.96);
+    }
+
+    /* 小纸条提示词编辑气泡 */
+    .prompt-popover {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 8px);
+      background-color: #FFFEFB;
+      border: 1px solid #E8DFD3;
+      border-radius: 18px;
+      padding: 13px 14px;
+      box-shadow:
+        2px 3px 0 rgba(232, 222, 210, 0.55),
+        0 14px 28px -12px rgba(95, 78, 66, 0.2);
+      z-index: 46;
+      transform-origin: top left;
+      animation: popIn 0.15s ease-out;
+    }
+
+    .prompt-textarea {
+      width: 100%;
+      resize: vertical;
+      min-height: 82px;
+      max-height: 180px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid #E8DFD3;
+      background-color: #FAF7F2;
+      color: var(--ink-primary);
+      font-size: 13px;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    @media (max-width: 640px) {
+      .prompt-textarea {
+        font-size: 16px;
+      }
+    }
+
+    .prompt-textarea:focus {
+      border-color: var(--accent-focus);
+      background-color: #FFFFFF;
     }
 
     /* 时间轴单行布局：左侧 40px 胶囊轨（跨两行）+ 顶栏跨右两列（状态贴右上）+ 下方正文与打卡圈 */
@@ -1065,9 +1120,22 @@
           />
         </div>
 
-        <div class="mantra-callout mt-3 px-3.5 py-2.5">
+        <div class="mantra-callout mt-3 px-3.5 py-2.5 relative">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="mantra-tag inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wide shrink-0">今日小纸条</span>
+            <button
+              id="editPromptBtn"
+              type="button"
+              aria-expanded="false"
+              aria-controls="promptPopover"
+              title="点击修改小纸条的 AI 生成提示词"
+              class="mantra-tag inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wide shrink-0"
+            >
+              <span>今日小纸条</span>
+              <svg class="w-2.5 h-2.5 opacity-65 no-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+              </svg>
+            </button>
             <button
               id="nextMantraBtn"
               type="button"
@@ -1076,6 +1144,38 @@
             >换一句 ↻</button>
           </div>
           <p id="mantraText" class="text-[14px] sm:text-[14.5px] font-semibold leading-snug break-words" style="color:var(--coral-ink);"></p>
+
+          <!-- 页内提示词编辑气泡 -->
+          <div id="promptPopover" class="prompt-popover hidden no-print" role="dialog" aria-label="编辑小纸条提示词">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[12px] font-semibold text-[#473E38]">小纸条 AI 提示词</span>
+              <button
+                id="resetPromptBtn"
+                type="button"
+                class="text-[11px] font-medium text-[#8A7E74] hover:text-[#473E38] cursor-pointer"
+              >恢复默认</button>
+            </div>
+            <textarea
+              id="notePromptInput"
+              maxlength="400"
+              class="prompt-textarea"
+              placeholder="输入你希望小纸条呈现的语气和内容方向..."
+            ></textarea>
+            <p class="text-[10.5px] text-[#8A7E74] mt-1.5">会自动附带你的今日主线、当前时段和晚间电量给 AI 参考。</p>
+            <div class="flex items-center justify-end gap-2 mt-2.5">
+              <button
+                id="cancelPromptBtn"
+                type="button"
+                class="px-2.5 py-1 rounded-full text-[11.5px] text-[#6B5F56] hover:bg-[#F7F1E9] transition-colors cursor-pointer"
+              >取消</button>
+              <button
+                id="savePromptBtn"
+                type="button"
+                class="px-3 py-1 rounded-full text-[11.5px] font-semibold text-[#FFFEFB] hover:opacity-90 transition-opacity cursor-pointer"
+                style="background-color:var(--now-dot);"
+              >保存并换一句</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1167,6 +1267,8 @@
   <script>
     (function () {
       const STORAGE_KEY = "structured_9to6_clean_v2";
+      const DEFAULT_NOTE_PROMPT =
+        "你是极简温柔的韩系日常手帐里的「今日小纸条」作者。请根据用户此刻的时间段、今日主线和精力状态，只写 1 句 14～28 个中文字的松弛提醒短句。要求：帮用户稳住专注、缓解秒回消息焦虑或下班内耗；像朋友轻轻递来的小纸条，自然、具体、克制，绝不喊口号、不打鸡血、不用感叹号。";
 
       // 12 个月专属轻盈韩系手帐皮肤（按月份 0-11 自动切换，也可手动预览）
       const MONTHLY_SKINS = [
@@ -1574,6 +1676,7 @@
           mainTask: "",
           mantraIndex: 0,
           customNote: "",
+          notePrompt: "",
           battery: "full",
           eveningPlan: "",
           checked: {},
@@ -1590,13 +1693,15 @@
           typeof parsed.skinMonth === "number" && parsed.skinMonth >= 1 && parsed.skinMonth <= 12
             ? parsed.skinMonth
             : null;
+        const notePrompt = typeof parsed.notePrompt === "string" ? parsed.notePrompt.trim().slice(0, 400) : "";
         const allTodos = sanitizeTodos(parsed.todos);
         const todayKey = getJournalDayKey();
         const savedDateKey = typeof parsed.dateKey === "string" && parsed.dateKey ? parsed.dateKey : todayKey;
-        // 若已跨过凌晨 04:00 进入新一天，自动开启新一天（保留月度皮肤与未完成的随手记待办）
+        // 若已跨过凌晨 04:00 进入新一天，自动开启新一天（保留月度皮肤、自定义提示词与未完成的随手记待办）
         if (savedDateKey !== todayKey) {
           return {
             ...getDefaultState(),
+            notePrompt,
             todos: allTodos.filter((t) => !t.done),
             skinMonth,
             dateKey: todayKey,
@@ -1610,6 +1715,7 @@
               ? parsed.mantraIndex % MANTRAS.length
               : 0,
           customNote: typeof parsed.customNote === "string" ? parsed.customNote.slice(0, 120) : "",
+          notePrompt,
           battery: BATTERY_MODES[parsed.battery] ? parsed.battery : "full",
           eveningPlan: typeof parsed.eveningPlan === "string" ? parsed.eveningPlan.slice(0, 120) : "",
           checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
@@ -2030,7 +2136,8 @@
               slotTitle: getCurrentSlotTitle(),
               battery: batteryCfg.label,
               timeStr,
-              recentNotes: recentAiNotes
+              recentNotes: recentAiNotes,
+              customPrompt: (state.notePrompt || "").trim()
             })
           });
           if (!res.ok) throw new Error("api_note_failed");
@@ -2490,6 +2597,12 @@
         const skinPopover = document.getElementById("skinPopover");
         const skinGrid = document.getElementById("skinGrid");
         const autoSkinBtn = document.getElementById("autoSkinBtn");
+        const editPromptBtn = document.getElementById("editPromptBtn");
+        const promptPopover = document.getElementById("promptPopover");
+        const notePromptInput = document.getElementById("notePromptInput");
+        const resetPromptBtn = document.getElementById("resetPromptBtn");
+        const cancelPromptBtn = document.getElementById("cancelPromptBtn");
+        const savePromptBtn = document.getElementById("savePromptBtn");
 
         function closePopover() {
           resetPopover.classList.add("hidden");
@@ -2501,9 +2614,15 @@
           monthSkinBtn.setAttribute("aria-expanded", "false");
         }
 
+        function closePromptPopover() {
+          promptPopover.classList.add("hidden");
+          editPromptBtn.setAttribute("aria-expanded", "false");
+        }
+
         function togglePopover() {
           const isHidden = resetPopover.classList.contains("hidden");
           closeSkinPopover();
+          closePromptPopover();
           if (isHidden) {
             resetPopover.classList.remove("hidden");
             resetBtn.setAttribute("aria-expanded", "true");
@@ -2515,6 +2634,7 @@
         function toggleSkinPopover() {
           const isHidden = skinPopover.classList.contains("hidden");
           closePopover();
+          closePromptPopover();
           if (isHidden) {
             skinPopover.classList.remove("hidden");
             monthSkinBtn.setAttribute("aria-expanded", "true");
@@ -2522,6 +2642,41 @@
             closeSkinPopover();
           }
         }
+
+        function togglePromptPopover() {
+          const isHidden = promptPopover.classList.contains("hidden");
+          closePopover();
+          closeSkinPopover();
+          if (isHidden) {
+            notePromptInput.value = state.notePrompt || DEFAULT_NOTE_PROMPT;
+            promptPopover.classList.remove("hidden");
+            editPromptBtn.setAttribute("aria-expanded", "true");
+            notePromptInput.focus();
+          } else {
+            closePromptPopover();
+          }
+        }
+
+        editPromptBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          togglePromptPopover();
+        });
+
+        resetPromptBtn.addEventListener("click", () => {
+          notePromptInput.value = DEFAULT_NOTE_PROMPT;
+          notePromptInput.focus();
+        });
+
+        cancelPromptBtn.addEventListener("click", closePromptPopover);
+
+        savePromptBtn.addEventListener("click", () => {
+          const val = notePromptInput.value.trim().slice(0, 400);
+          state.notePrompt = val === DEFAULT_NOTE_PROMPT ? "" : val;
+          recentAiNotes.length = 0;
+          saveState({ immediate: true });
+          closePromptPopover();
+          generateAiNote();
+        });
 
         monthSkinBtn.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -2557,9 +2712,11 @@
         confirmResetBtn.addEventListener("click", () => {
           const keptSkin = state.skinMonth;
           const keptTodos = state.todos || [];
+          const keptPrompt = state.notePrompt || "";
           state = getDefaultState();
           state.skinMonth = keptSkin;
           state.todos = keptTodos;
+          state.notePrompt = keptPrompt;
           saveState({ immediate: true });
           mainTaskInput.value = "";
           renderMantra();
@@ -2613,12 +2770,16 @@
           if (!skinPopover.classList.contains("hidden") && !skinPopover.contains(e.target) && !monthSkinBtn.contains(e.target)) {
             closeSkinPopover();
           }
+          if (!promptPopover.classList.contains("hidden") && !promptPopover.contains(e.target) && !editPromptBtn.contains(e.target)) {
+            closePromptPopover();
+          }
         });
 
         document.addEventListener("keydown", (e) => {
           if (e.key === "Escape") {
             closePopover();
             closeSkinPopover();
+            closePromptPopover();
           }
         });
 
