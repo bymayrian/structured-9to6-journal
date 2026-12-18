@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+SC:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -433,28 +433,78 @@
       transition: background-color 0.25s ease;
     }
 
-    /* 顶部心理暗示高亮条（跟随月度主题浅底 + 清晰加粗墨色，一眼稳住不秒回） */
+    /* 顶部「今日小纸条」书签氛围感纸条（水彩柔渐变 + 淡引号水印 + 宋体书签感） */
     .mantra-callout {
-      background-color: var(--now-pill-bg);
-      border: 1px solid var(--now-pill-border);
-      border-radius: 14px;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
+      position: relative;
+      background: linear-gradient(135deg, var(--now-pill-bg) 0%, rgba(255, 253, 249, 0.94) 100%);
+      border: 1px solid color-mix(in srgb, var(--now-pill-border) 72%, transparent);
+      border-radius: 16px;
+      overflow: visible;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .mantra-quote-mark {
+      position: absolute;
+      right: 12px;
+      bottom: -8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 54px;
+      line-height: 1;
+      color: var(--now-dot);
+      opacity: 0.14;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .font-note-serif {
+      font-family: "Noto Serif SC", "Songti SC", "STSong", "PingFang SC", serif;
+    }
+
+    .mantra-text-enter {
+      animation: noteFadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes noteFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .mantra-tag {
-      background-color: #FFFEFB;
-      border: 1px solid var(--now-pill-border);
+      background: transparent;
+      border: none;
       color: var(--now-pill-ink);
+      opacity: 0.85;
       cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.14s ease;
+      transition: opacity 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
     }
 
     .mantra-tag:hover {
-      background-color: #FFFFFF;
+      opacity: 1;
+      background-color: rgba(255, 255, 255, 0.65);
     }
 
     .mantra-tag:active {
       transform: scale(0.96);
+    }
+
+    .mantra-refresh-btn {
+      background: transparent;
+      border: none;
+      color: var(--now-pill-ink);
+      opacity: 0.78;
+      cursor: pointer;
+      transition: opacity 0.16s ease, background-color 0.16s ease;
+    }
+
+    .mantra-refresh-btn:hover {
+      opacity: 1;
+      background-color: rgba(255, 255, 255, 0.65);
     }
 
     /* 小纸条提示词编辑气泡 */
@@ -1188,18 +1238,20 @@
           />
         </div>
 
-        <div class="mantra-callout mt-3 px-3.5 py-2.5 relative">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
+        <div class="mantra-callout mt-3 px-4 py-3 relative">
+          <span class="mantra-quote-mark" aria-hidden="true">”</span>
+          <div class="flex items-center justify-between gap-2 mb-1.5 relative z-10">
             <button
               id="editPromptBtn"
               type="button"
               aria-expanded="false"
               aria-controls="promptPopover"
               title="点击修改小纸条的 AI 生成提示词"
-              class="mantra-tag inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold tracking-wide shrink-0"
+              class="mantra-tag inline-flex items-center gap-1 px-1.5 py-0.5 -ml-1.5 rounded-full text-[11.5px] font-medium tracking-wide shrink-0"
             >
+              <span class="text-[10px] opacity-80" aria-hidden="true">✦</span>
               <span>今日小纸条</span>
-              <svg class="w-2.5 h-2.5 opacity-65 no-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="w-2.5 h-2.5 opacity-60 no-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 20h9"></path>
                 <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
               </svg>
@@ -1207,11 +1259,10 @@
             <button
               id="nextMantraBtn"
               type="button"
-              class="no-print text-[11.5px] font-medium bg-[#FFFEFB]/90 hover:bg-[#FFFEFB] px-2.5 py-0.5 rounded-full transition-colors shrink-0 whitespace-nowrap cursor-pointer"
-              style="border:1px solid var(--now-pill-border);color:var(--now-pill-ink);"
+              class="no-print mantra-refresh-btn text-[11.5px] font-medium px-2 py-0.5 -mr-1.5 rounded-full shrink-0 whitespace-nowrap"
             >换一句 ↻</button>
           </div>
-          <p id="mantraText" class="text-[15px] font-semibold leading-relaxed break-words" style="color:var(--coral-ink);"></p>
+          <p id="mantraText" class="font-note-serif relative z-10 text-[15px] font-medium leading-[1.68] tracking-[0.02em] break-words" style="color:var(--coral-ink);"></p>
 
           <!-- 页内提示词编辑气泡 -->
           <div id="promptPopover" class="prompt-popover hidden no-print" role="dialog" aria-label="编辑小纸条提示词">
@@ -2144,11 +2195,19 @@
         pill.textContent = `${doneCount} / ${total}`;
       }
 
-      function renderMantra() {
+      function renderMantra(animate) {
         const el = document.getElementById("mantraText");
         if (!el) return;
         const custom = typeof state.customNote === "string" ? state.customNote.trim() : "";
-        el.textContent = custom || MANTRAS[state.mantraIndex % MANTRAS.length];
+        const nextText = custom || MANTRAS[state.mantraIndex % MANTRAS.length];
+        if (el.textContent !== nextText) {
+          el.textContent = nextText;
+          if (animate) {
+            el.classList.remove("mantra-text-enter");
+            void el.offsetWidth;
+            el.classList.add("mantra-text-enter");
+          }
+        }
       }
 
       const recentAiNotes = [];
@@ -2221,13 +2280,13 @@
           recentAiNotes.push(note);
           if (recentAiNotes.length > 5) recentAiNotes.shift();
           saveState({ immediate: true });
-          renderMantra();
+          renderMantra(true);
         } catch (_) {
           // 断网或接口超时：无缝兜底回退本地句库
           state.customNote = "";
           state.mantraIndex = (state.mantraIndex + 1) % MANTRAS.length;
           saveState({ immediate: true });
-          renderMantra();
+          renderMantra(true);
         } finally {
           clearTimeout(timer);
           isGeneratingNote = false;
