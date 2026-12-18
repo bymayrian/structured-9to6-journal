@@ -251,11 +251,12 @@
       color: var(--now-pill-ink);
     }
 
-    /* 时间轴单行布局：左侧 40px 胶囊轨 + 中间内容 + 右侧 28px 打卡圈 */
+    /* 时间轴单行布局：左侧 40px 胶囊轨（跨两行）+ 顶栏跨右两列（状态贴右上）+ 下方正文与打卡圈 */
     .timeline-row {
       position: relative;
       display: grid;
       grid-template-columns: 40px minmax(0, 1fr) 28px;
+      grid-template-rows: auto auto;
       column-gap: 14px;
       padding: 0 14px;
     }
@@ -497,6 +498,8 @@
 
     .node-col {
       position: relative;
+      grid-column: 1;
+      grid-row: 1 / 3;
       z-index: 1;
       display: flex;
       align-items: center;
@@ -538,11 +541,27 @@
       transition: transform 0.2s ease, opacity 0.2s ease;
     }
 
-    .content-col {
+    .meta-col {
       position: relative;
+      grid-column: 2 / 4;
+      grid-row: 1;
       z-index: 2;
       min-width: 0;
-      padding: 14px 0;
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      flex-wrap: wrap;
+    }
+
+    .content-col {
+      position: relative;
+      grid-column: 2;
+      grid-row: 2;
+      z-index: 2;
+      min-width: 0;
+      padding: 3px 0 14px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -550,11 +569,13 @@
 
     .check-col {
       position: relative;
+      grid-column: 3;
+      grid-row: 2;
       z-index: 2;
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding: 11px 0;
+      padding: 2px 0 14px;
     }
 
     /* 右侧彩色空心圆打卡圈（轻盈柔边） */
@@ -1884,15 +1905,17 @@
               </div>
             </div>
 
-            <div class="content-col">
-              <div class="flex items-center gap-2 flex-wrap">
+            <div class="meta-col">
+              <div class="flex items-center gap-2 flex-wrap min-w-0">
                 <span class="text-[11.5px] font-semibold tabular-nums text-[#7C7066]">${item.start} – ${item.end}</span>
                 <span class="text-[11px] tabular-nums text-[#8A7E74]">${item.durationLabel}</span>
                 ${badgeHtml}
-                <span class="now-slot-anchor inline-flex items-center"></span>
               </div>
+              <span class="now-slot-anchor inline-flex items-center ml-auto shrink-0"></span>
+            </div>
 
-              <h2 class="row-title text-[14.5px] sm:text-[15px] font-semibold text-[#473E38] leading-snug mt-0.5 break-words">${escapeHtml(displayTitle)}</h2>
+            <div class="content-col">
+              <h2 class="row-title text-[14.5px] sm:text-[15px] font-semibold text-[#473E38] leading-snug break-words">${escapeHtml(displayTitle)}</h2>
 
               <p class="row-sub text-[12.5px] text-[#756A61] leading-relaxed mt-0.5 break-words">${escapeHtml(displayDesc)}</p>
 
