@@ -14,10 +14,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://fontsapi.zeoseven.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+SC:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
+  <link rel="stylesheet" href="https://fontsapi.zeoseven.com/3/main/result.css" />
   <style>
     :root {
       --desk-bg: #FFFFFF;
@@ -461,6 +463,11 @@
       border-color: color-mix(in srgb, var(--now-pill-border) 52%, transparent);
       border-radius: 16px;
       transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .font-note-round {
+      font-family: "寒蝉全圆体", "Yuanti SC", "STYuanti-SC-Regular", ui-rounded, "SF Pro Rounded", -apple-system, "PingFang SC", sans-serif;
+      font-weight: 400;
     }
 
     .mantra-text-enter {
@@ -1360,7 +1367,7 @@
               class="no-print mantra-refresh-btn text-[11.5px] font-medium px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap"
             >换一句 ↻</button>
           </div>
-          <p id="mantraText" class="text-[15px] font-medium leading-[1.6] break-words" style="color:color-mix(in srgb, var(--coral-ink) 62%, #332C27);"></p>
+          <p id="mantraText" class="font-note-round text-[15.5px] leading-[1.68] tracking-[0.02em] break-words" style="color:color-mix(in srgb, var(--coral-ink) 62%, #332C27);"></p>
         </div>
       </div>
     </section>
