@@ -1305,6 +1305,7 @@
         return {
           mainTask: "",
           mantraIndex: 0,
+          customNote: "",
           battery: "full",
           eveningPlan: "",
           checked: {},
@@ -1337,6 +1338,7 @@
             typeof parsed.mantraIndex === "number" && parsed.mantraIndex >= 0
               ? parsed.mantraIndex % MANTRAS.length
               : 0,
+          customNote: typeof parsed.customNote === "string" ? parsed.customNote.slice(0, 120) : "",
           battery: BATTERY_MODES[parsed.battery] ? parsed.battery : "full",
           eveningPlan: typeof parsed.eveningPlan === "string" ? parsed.eveningPlan.slice(0, 120) : "",
           checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
@@ -1697,7 +1699,96 @@
 
       function renderMantra() {
         const el = document.getElementById("mantraText");
-        el.textContent = MANTRAS[state.mantraIndex % MANTRAS.length];
+        if (!el) return;
+        const custom = typeof state.customNote === "string" ? state.customNote.trim() : "";
+        el.textContent = custom || MANTRAS[state.mantraIndex % MANTRAS.length];
+      }
+
+      const recentAiNotes = [];
+      let isGeneratingNote = false;
+
+      function getCurrentSlotTitle() {
+        const { map } = getTemporalSnapshot();
+        for (const item of SCHEDULE) {
+          if (map[item.id] && map[item.id].phase === "now") {
+            return `${item.start}-${item.end} ${item.title}`;
+          }
+        }
+        return "休息准备时段";
+      }
+
+      async function generateAiNote() {
+        const btn = document.getElementById("nextMantraBtn");
+        if (isGeneratingNote) return;
+
+        // 本地离线或非 Cloudflare 域名时直接走内置句库
+        if (!CLOUD_SYNC_ENABLED) {
+          state.customNote = "";
+          state.mantraIndex = (state.mantraIndex + 1) % MANTRAS.length;
+          saveState({ immediate: true });
+          renderMantra();
+          return;
+        }
+
+        isGeneratingNote = true;
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "生成中...";
+          btn.style.opacity = "0.7";
+        }
+
+        const currentShown = (document.getElementById("mantraText")?.textContent || "").trim();
+        if (currentShown && !recentAiNotes.includes(currentShown)) {
+          recentAiNotes.push(currentShown);
+          if (recentAiNotes.length > 5) recentAiNotes.shift();
+        }
+
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        const batteryCfg = BATTERY_MODES[state.battery] || BATTERY_MODES.full;
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 9000);
+
+        try {
+          const res = await fetch("/api/note", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            cache: "no-store",
+            signal: controller.signal,
+            body: JSON.stringify({
+              mainTask: state.mainTask.trim(),
+              slotTitle: getCurrentSlotTitle(),
+              battery: batteryCfg.label,
+              timeStr,
+              recentNotes: recentAiNotes
+            })
+          });
+          if (!res.ok) throw new Error("api_note_failed");
+          const data = await res.json();
+          const note = data && typeof data.note === "string" ? data.note.trim() : "";
+          if (!note) throw new Error("empty_note");
+
+          state.customNote = note;
+          recentAiNotes.push(note);
+          if (recentAiNotes.length > 5) recentAiNotes.shift();
+          saveState({ immediate: true });
+          renderMantra();
+        } catch (_) {
+          // 断网或接口超时：无缝兜底回退本地句库
+          state.customNote = "";
+          state.mantraIndex = (state.mantraIndex + 1) % MANTRAS.length;
+          saveState({ immediate: true });
+          renderMantra();
+        } finally {
+          clearTimeout(timer);
+          isGeneratingNote = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "换一句 ↻";
+            btn.style.opacity = "";
+          }
+        }
       }
 
       function escapeHtml(str) {
@@ -1914,9 +2005,7 @@
         mainTaskInput.addEventListener("blur", flushPendingCloudPush);
 
         document.getElementById("nextMantraBtn").addEventListener("click", () => {
-          state.mantraIndex = (state.mantraIndex + 1) % MANTRAS.length;
-          saveState({ immediate: true });
-          renderMantra();
+          generateAiNote();
         });
 
         document.getElementById("timelineContainer").addEventListener("click", (e) => {
