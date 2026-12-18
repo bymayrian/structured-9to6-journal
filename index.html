@@ -412,20 +412,26 @@
       opacity: 1;
     }
 
-    /* 顶部置顶便签盒：轻薄奶黄便签 + 月度主题迷你胶带 */
+    /* 顶部置顶便签盒：跟随当前主题肤色的轻透浅色便签 + 迷你胶带 */
     .pinned-memo {
       position: relative;
       background-color: #FFFBF1;
+      background-color: color-mix(in srgb, var(--now-pill-bg) 56%, #FFFFFF);
       border: 1px dashed #E8DAC7;
+      border-color: color-mix(in srgb, var(--now-pill-border) 88%, transparent);
       border-radius: 20px;
-      box-shadow: 1.5px 2px 0 rgba(232, 220, 204, 0.32);
-      transition: box-shadow 0.2s ease;
+      box-shadow: 1.5px 2px 0 color-mix(in srgb, var(--coral-bar) 22%, transparent);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .pinned-sticky.is-stuck .pinned-memo {
       box-shadow:
         0 6px 20px -10px rgba(38, 38, 42, 0.12),
-        1.5px 2px 0 rgba(232, 220, 204, 0.28);
+        1.5px 2px 0 color-mix(in srgb, var(--coral-bar) 18%, transparent);
+    }
+
+    .pinned-memo .journal-input {
+      border-bottom-color: color-mix(in srgb, var(--now-pill-border) 92%, transparent);
     }
 
     .memo-mini-tape {
@@ -448,10 +454,11 @@
       transition: background-color 0.25s ease;
     }
 
-    /* 顶部「今日小纸条」纯白底 + 极弱柔边 */
+    /* 顶部「今日小纸条」纯白底 + 跟随主题肤色的极弱柔边 */
     .mantra-callout {
       background-color: #FFFFFF;
       border: 1px solid rgba(224, 212, 196, 0.48);
+      border-color: color-mix(in srgb, var(--now-pill-border) 52%, transparent);
       border-radius: 16px;
       transition: background-color 0.25s ease, border-color 0.25s ease;
     }
@@ -474,14 +481,15 @@
     .mantra-tag {
       background-color: #FFFFFF;
       border: 1px solid rgba(224, 212, 196, 0.58);
-      color: #7D6D60;
+      border-color: color-mix(in srgb, var(--now-pill-border) 64%, transparent);
+      color: color-mix(in srgb, var(--coral-sub-ink) 86%, #6B5E54);
       cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.25s ease, transform 0.14s ease;
     }
 
     .mantra-tag:hover {
-      background-color: #FAF7F2;
-      color: #54473D;
+      background-color: color-mix(in srgb, var(--now-pill-bg) 55%, #FFFFFF);
+      color: var(--coral-ink);
     }
 
     .mantra-tag:active {
@@ -491,14 +499,15 @@
     .mantra-refresh-btn {
       background-color: #FFFFFF;
       border: 1px solid rgba(224, 212, 196, 0.58);
-      color: #7D6D60;
+      border-color: color-mix(in srgb, var(--now-pill-border) 64%, transparent);
+      color: color-mix(in srgb, var(--coral-sub-ink) 86%, #6B5E54);
       cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.25s ease;
     }
 
     .mantra-refresh-btn:hover {
-      background-color: #FAF7F2;
-      color: #54473D;
+      background-color: color-mix(in srgb, var(--now-pill-bg) 55%, #FFFFFF);
+      color: var(--coral-ink);
     }
 
     /* 小纸条提示词编辑气泡 */
@@ -1322,7 +1331,7 @@
               class="no-print mantra-refresh-btn text-[11.5px] font-medium px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap"
             >换一句 ↻</button>
           </div>
-          <p id="mantraText" class="text-[15px] font-medium leading-[1.6] break-words text-[#4A3F38]"></p>
+          <p id="mantraText" class="text-[15px] font-medium leading-[1.6] break-words" style="color:color-mix(in srgb, var(--coral-ink) 62%, #332C27);"></p>
 
           <!-- 页内提示词编辑气泡 -->
           <div id="promptPopover" class="prompt-popover hidden no-print" role="dialog" aria-label="编辑小纸条提示词">
