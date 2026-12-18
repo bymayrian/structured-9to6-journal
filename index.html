@@ -170,7 +170,7 @@
       box-shadow: 0.5px 1px 0 var(--btn-shadow);
     }
 
-    /* 底部悬浮半透明磨砂图标胶囊（扁平通透、去拟态浮雕） */
+    /* 底部悬浮纯白透明亚克力胶囊 + 弹簧滑块与图标微动效 */
     .floating-ios-dock {
       position: fixed;
       left: 50%;
@@ -182,26 +182,44 @@
       gap: 4px;
       padding: 4px;
       border-radius: 9999px;
-      background: rgba(245, 242, 238, 0.74);
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
-      border: 1px solid rgba(60, 52, 46, 0.08);
-      box-shadow: 0 6px 20px -10px rgba(32, 30, 28, 0.14);
+      background: rgba(255, 255, 255, 0.46);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid rgba(40, 38, 36, 0.08);
+      box-shadow: 0 6px 20px -10px rgba(32, 30, 28, 0.12);
+    }
+
+    .dock-slider {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 46px;
+      height: 36px;
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--coral-bar) 36%, rgba(255, 255, 255, 0.52));
+      transition: transform 0.34s cubic-bezier(0.34, 1.38, 0.64, 1), background-color 0.25s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .floating-ios-dock.is-todo .dock-slider {
+      transform: translateX(50px);
     }
 
     .dock-icon-btn {
       position: relative;
+      z-index: 1;
       width: 46px;
       height: 36px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: rgba(114, 104, 96, 0.72);
+      color: rgba(114, 104, 96, 0.7);
       background: transparent;
       border: none;
       cursor: pointer;
-      transition: background-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
+      transition: color 0.2s ease, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
       padding: 0;
     }
 
@@ -210,12 +228,43 @@
     }
 
     .dock-icon-btn:active {
-      transform: scale(0.94);
+      transform: scale(0.86);
     }
 
     .dock-icon-btn.is-active {
-      background: color-mix(in srgb, var(--coral-bar) 42%, rgba(255, 255, 255, 0.7));
       color: var(--coral-ink);
+    }
+
+    .dock-icon-btn svg {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dock-icon-btn.is-popping svg {
+      animation: dockIconPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dock-icon-btn.is-popping .dock-check-stroke {
+      stroke-dasharray: 12;
+      stroke-dashoffset: 12;
+      animation: dockCheckDraw 0.36s ease-out 0.06s forwards;
+    }
+
+    @keyframes dockIconPop {
+      0% {
+        transform: scale(0.82) rotate(-7deg);
+      }
+      55% {
+        transform: scale(1.16) rotate(4deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes dockCheckDraw {
+      to {
+        stroke-dashoffset: 0;
+      }
     }
 
     .dock-count-dot {
@@ -1257,8 +1306,9 @@
     </div>
   </main>
 
-  <!-- 底部悬浮 iOS 液态玻璃纯图标切换胶囊（日程 / 随手记） -->
-  <nav class="no-print floating-ios-dock" role="tablist" aria-label="视图切换">
+  <!-- 底部悬浮纯白透明亚克力图标切换胶囊（日程 / 随手记） -->
+  <nav id="floatingDock" class="no-print floating-ios-dock" role="tablist" aria-label="视图切换">
+    <span class="dock-slider" aria-hidden="true"></span>
     <button
       id="tabScheduleBtn"
       type="button"
@@ -1289,7 +1339,7 @@
     >
       <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h7"></path>
-        <path d="M4.2 6.5l1.2 1.2 2.2-2.4"></path>
+        <path class="dock-check-stroke" d="M4.2 6.5l1.2 1.2 2.2-2.4"></path>
         <circle cx="5.6" cy="12" r="1.4"></circle>
         <circle cx="5.6" cy="17.5" r="1.4"></circle>
       </svg>
@@ -2491,8 +2541,16 @@
         });
       }
 
+      function triggerDockPop(btn) {
+        if (!btn) return;
+        btn.classList.remove("is-popping");
+        void btn.offsetWidth;
+        btn.classList.add("is-popping");
+      }
+
       function switchActiveTab(tabName) {
         const isTodo = tabName === "todo";
+        const dock = document.getElementById("floatingDock");
         const tabScheduleBtn = document.getElementById("tabScheduleBtn");
         const tabTodoBtn = document.getElementById("tabTodoBtn");
         const scheduleView = document.getElementById("scheduleView");
@@ -2501,12 +2559,15 @@
 
         const alreadyOnSchedule = !isTodo && !scheduleView.classList.contains("hidden");
 
+        if (dock) dock.classList.toggle("is-todo", isTodo);
         tabScheduleBtn.classList.toggle("is-active", !isTodo);
         tabScheduleBtn.setAttribute("aria-selected", String(!isTodo));
         tabTodoBtn.classList.toggle("is-active", isTodo);
         tabTodoBtn.setAttribute("aria-selected", String(isTodo));
         scheduleView.classList.toggle("hidden", isTodo);
         todoView.classList.toggle("hidden", !isTodo);
+
+        triggerDockPop(isTodo ? tabTodoBtn : tabScheduleBtn);
 
         if (alreadyOnSchedule) {
           centerActiveSlot(true);
