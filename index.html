@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+SC:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -433,41 +433,22 @@
       transition: background-color 0.25s ease;
     }
 
-    /* 顶部「今日小纸条」书签氛围感纸条（水彩柔渐变 + 淡引号水印 + 宋体书签感） */
+    /* 顶部「今日小纸条」独立柔和提亮区 */
     .mantra-callout {
-      position: relative;
-      background: linear-gradient(135deg, var(--now-pill-bg) 0%, rgba(255, 253, 249, 0.94) 100%);
-      border: 1px solid color-mix(in srgb, var(--now-pill-border) 72%, transparent);
+      background-color: var(--now-pill-bg);
+      border: 1px solid var(--now-pill-border);
       border-radius: 16px;
-      overflow: visible;
-      transition: background 0.25s ease, border-color 0.25s ease;
-    }
-
-    .mantra-quote-mark {
-      position: absolute;
-      right: 12px;
-      bottom: -8px;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 54px;
-      line-height: 1;
-      color: var(--now-dot);
-      opacity: 0.14;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    .font-note-serif {
-      font-family: "Noto Serif SC", "Songti SC", "STSong", "PingFang SC", serif;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
     .mantra-text-enter {
-      animation: noteFadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: noteFadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes noteFadeUp {
       from {
         opacity: 0;
-        transform: translateY(4px);
+        transform: translateY(3px);
       }
       to {
         opacity: 1;
@@ -476,17 +457,15 @@
     }
 
     .mantra-tag {
-      background: transparent;
-      border: none;
+      background-color: rgba(255, 254, 251, 0.85);
+      border: 1px solid var(--now-pill-border);
       color: var(--now-pill-ink);
-      opacity: 0.85;
       cursor: pointer;
-      transition: opacity 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+      transition: background-color 0.16s ease, transform 0.14s ease;
     }
 
     .mantra-tag:hover {
-      opacity: 1;
-      background-color: rgba(255, 255, 255, 0.65);
+      background-color: #FFFFFF;
     }
 
     .mantra-tag:active {
@@ -494,17 +473,15 @@
     }
 
     .mantra-refresh-btn {
-      background: transparent;
-      border: none;
+      background-color: rgba(255, 254, 251, 0.85);
+      border: 1px solid var(--now-pill-border);
       color: var(--now-pill-ink);
-      opacity: 0.78;
       cursor: pointer;
-      transition: opacity 0.16s ease, background-color 0.16s ease;
+      transition: background-color 0.16s ease;
     }
 
     .mantra-refresh-btn:hover {
-      opacity: 1;
-      background-color: rgba(255, 255, 255, 0.65);
+      background-color: #FFFFFF;
     }
 
     /* 小纸条提示词编辑气泡 */
@@ -778,35 +755,38 @@
       }
     }
 
-    /* 月度皮肤切换气泡 */
+    /* 设置与主题换肤面板 */
     .skin-popover {
       position: absolute;
-      left: 0;
+      right: 0;
       top: calc(100% + 8px);
-      width: 248px;
+      width: 282px;
+      max-width: calc(100vw - 36px);
       background-color: #FFFEFB;
       border: 1px solid #E8DFD3;
       border-radius: 20px;
-      padding: 12px;
+      padding: 13px 13px 11px;
       box-shadow:
         2px 3px 0 rgba(232, 222, 210, 0.55),
-        0 14px 28px -12px rgba(115, 92, 76, 0.18);
+        0 14px 30px -12px rgba(72, 60, 52, 0.18);
       z-index: 45;
-      transform-origin: top left;
+      transform-origin: top right;
       animation: popIn 0.15s ease-out;
     }
 
     .skin-chip {
       display: flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 7px;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
       border-radius: 12px;
       border: 1px solid transparent;
       background: transparent;
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease;
       text-align: left;
+      min-width: 0;
     }
 
     .skin-chip:hover {
@@ -814,8 +794,31 @@
     }
 
     .skin-chip.is-selected {
-      background-color: #FAF5EE;
-      border-color: #DFD3C5;
+      background-color: #FAF4EC;
+      border-color: #DFD1C2;
+    }
+
+    .auto-skin-pill {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      color: #84786F;
+      background-color: #F6F1EA;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .auto-skin-pill:hover {
+      color: #473E38;
+    }
+
+    .auto-skin-pill.is-active {
+      background-color: var(--now-pill-bg);
+      border-color: var(--now-pill-border);
+      color: var(--now-pill-ink);
+      font-weight: 600;
     }
 
     /* 核心块右上角迷你薄透胶带点缀（仅 09:00 与 19:45） */
@@ -1133,22 +1136,9 @@
               class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-[#FFFEFB]/90 whitespace-nowrap shrink-0"
               style="border:1px solid var(--btn-border);color:var(--btn-ink);"
             >0 / 11</span>
-
-            <!-- 12个月皮肤预览与切换气泡 -->
-            <div id="skinPopover" class="skin-popover hidden no-print" role="dialog" aria-label="选择月度皮肤">
-              <div class="flex items-center justify-between mb-2 px-0.5">
-                <span class="text-[11.5px] font-semibold text-[#473E38]">月度手帐皮肤</span>
-                <button
-                  id="autoSkinBtn"
-                  type="button"
-                  class="text-[11px] font-medium text-[#84786F] hover:text-[#473E38] cursor-pointer"
-                >跟随本月</button>
-              </div>
-              <div id="skinGrid" class="grid grid-cols-3 gap-1"></div>
-            </div>
           </div>
 
-          <!-- 顶部操作栏：复制、打印、重置（页内确认气泡） -->
+          <!-- 顶部操作栏：复制、打印、重置、设置（换肤） -->
           <div class="no-print flex items-center gap-1.5 relative shrink-0">
             <button
               id="copyBtn"
@@ -1208,6 +1198,54 @@
                 </div>
               </div>
             </div>
+
+            <div class="relative">
+              <button
+                id="settingsBtn"
+                type="button"
+                aria-expanded="false"
+                aria-controls="skinPopover"
+                aria-label="设置与换肤"
+                title="设置 · 换肤"
+                class="sticker-btn inline-flex items-center justify-center w-[28px] h-[28px] sm:w-[30px] sm:h-[30px] rounded-full cursor-pointer shrink-0"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </button>
+
+              <!-- 设置与 12 套主题换肤面板 -->
+              <div id="skinPopover" class="skin-popover hidden no-print" role="dialog" aria-label="设置与主题换肤">
+                <div class="flex items-center justify-between mb-2.5 px-0.5">
+                  <span class="text-[12px] font-semibold text-[#473E38]">主题换肤</span>
+                  <button
+                    id="autoSkinBtn"
+                    type="button"
+                    class="auto-skin-pill"
+                  >跟随本月</button>
+                </div>
+                <div id="skinGrid" class="grid grid-cols-2 gap-1"></div>
+                <div class="mt-2.5 pt-2 border-t border-[#EFE7DC] flex items-center justify-between gap-2 px-0.5">
+                  <button
+                    id="settingsPromptBtn"
+                    type="button"
+                    class="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#756A61] hover:text-[#332C27] transition-colors cursor-pointer"
+                  >
+                    <span>小纸条提示词</span>
+                    <svg class="w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </button>
+                  <button
+                    id="closeSettingsBtn"
+                    type="button"
+                    class="text-[11.5px] font-medium px-2.5 py-0.5 rounded-full hover:bg-[#F7F1E9] transition-colors cursor-pointer"
+                    style="color:var(--now-pill-ink);"
+                  >完成</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
         <p class="text-[11.5px] tracking-wide mt-1.5 flex items-center gap-2 flex-wrap" style="color:var(--coral-sub-ink);">
@@ -1238,20 +1276,18 @@
           />
         </div>
 
-        <div class="mantra-callout mt-3 px-4 py-3 relative">
-          <span class="mantra-quote-mark" aria-hidden="true">”</span>
-          <div class="flex items-center justify-between gap-2 mb-1.5 relative z-10">
+        <div class="mantra-callout mt-3 px-3.5 py-3 relative">
+          <div class="flex items-center justify-between gap-2 mb-2">
             <button
               id="editPromptBtn"
               type="button"
               aria-expanded="false"
               aria-controls="promptPopover"
               title="点击修改小纸条的 AI 生成提示词"
-              class="mantra-tag inline-flex items-center gap-1 px-1.5 py-0.5 -ml-1.5 rounded-full text-[11.5px] font-medium tracking-wide shrink-0"
+              class="mantra-tag inline-flex items-center gap-1 text-[11.5px] font-medium px-2.5 py-0.5 rounded-full shrink-0"
             >
-              <span class="text-[10px] opacity-80" aria-hidden="true">✦</span>
               <span>今日小纸条</span>
-              <svg class="w-2.5 h-2.5 opacity-60 no-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="w-2.5 h-2.5 opacity-65 no-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 20h9"></path>
                 <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
               </svg>
@@ -1259,10 +1295,10 @@
             <button
               id="nextMantraBtn"
               type="button"
-              class="no-print mantra-refresh-btn text-[11.5px] font-medium px-2 py-0.5 -mr-1.5 rounded-full shrink-0 whitespace-nowrap"
+              class="no-print mantra-refresh-btn text-[11.5px] font-medium px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap"
             >换一句 ↻</button>
           </div>
-          <p id="mantraText" class="font-note-serif relative z-10 text-[15px] font-medium leading-[1.68] tracking-[0.02em] break-words" style="color:var(--coral-ink);"></p>
+          <p id="mantraText" class="text-[15px] font-medium leading-[1.6] break-words" style="color:var(--coral-ink);"></p>
 
           <!-- 页内提示词编辑气泡 -->
           <div id="promptPopover" class="prompt-popover hidden no-print" role="dialog" aria-label="编辑小纸条提示词">
@@ -2022,12 +2058,19 @@
         const grid = document.getElementById("skinGrid");
         if (!grid) return;
         const activeMonth = getActiveSkinMonth();
+        const autoBtn = document.getElementById("autoSkinBtn");
+        if (autoBtn) {
+          autoBtn.classList.toggle("is-active", state.skinMonth === null);
+        }
         grid.innerHTML = MONTHLY_SKINS.map((s) => {
           const selected = s.month === activeMonth ? " is-selected" : "";
           return `
             <button type="button" class="skin-chip${selected}" data-skin-month="${s.month}">
-              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/5" style="background-color:${s.bar};"></span>
-              <span class="text-[11px] font-medium text-[#473E38] truncate">${s.month}月</span>
+              <span class="flex items-center gap-1.5 min-w-0">
+                <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/5" style="background-color:${s.bar};"></span>
+                <span class="text-[11.5px] font-medium text-[#473E38] truncate">${s.name}</span>
+              </span>
+              <span class="text-[10.5px] tabular-nums text-[#9A8E84] shrink-0">${s.month}月</span>
             </button>
           `;
         }).join("");
@@ -2740,9 +2783,12 @@
         const cancelResetBtn = document.getElementById("cancelResetBtn");
         const confirmResetBtn = document.getElementById("confirmResetBtn");
         const monthSkinBtn = document.getElementById("monthSkinBtn");
+        const settingsBtn = document.getElementById("settingsBtn");
         const skinPopover = document.getElementById("skinPopover");
         const skinGrid = document.getElementById("skinGrid");
         const autoSkinBtn = document.getElementById("autoSkinBtn");
+        const settingsPromptBtn = document.getElementById("settingsPromptBtn");
+        const closeSettingsBtn = document.getElementById("closeSettingsBtn");
         const editPromptBtn = document.getElementById("editPromptBtn");
         const promptPopover = document.getElementById("promptPopover");
         const notePromptInput = document.getElementById("notePromptInput");
@@ -2758,6 +2804,7 @@
         function closeSkinPopover() {
           skinPopover.classList.add("hidden");
           monthSkinBtn.setAttribute("aria-expanded", "false");
+          if (settingsBtn) settingsBtn.setAttribute("aria-expanded", "false");
         }
 
         function closePromptPopover() {
@@ -2784,6 +2831,7 @@
           if (isHidden) {
             skinPopover.classList.remove("hidden");
             monthSkinBtn.setAttribute("aria-expanded", "true");
+            if (settingsBtn) settingsBtn.setAttribute("aria-expanded", "true");
           } else {
             closeSkinPopover();
           }
@@ -2829,6 +2877,25 @@
           toggleSkinPopover();
         });
 
+        if (settingsBtn) {
+          settingsBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleSkinPopover();
+          });
+        }
+
+        if (closeSettingsBtn) {
+          closeSettingsBtn.addEventListener("click", closeSkinPopover);
+        }
+
+        if (settingsPromptBtn) {
+          settingsPromptBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            closeSkinPopover();
+            togglePromptPopover();
+          });
+        }
+
         skinGrid.addEventListener("click", (e) => {
           const chip = e.target.closest(".skin-chip");
           if (!chip) return;
@@ -2837,7 +2904,6 @@
             state.skinMonth = m;
             saveState({ immediate: true });
             applyMonthlySkin();
-            closeSkinPopover();
           }
         });
 
@@ -2845,7 +2911,6 @@
           state.skinMonth = null;
           saveState({ immediate: true });
           applyMonthlySkin();
-          closeSkinPopover();
         });
 
         resetBtn.addEventListener("click", (e) => {
@@ -2913,7 +2978,7 @@
           if (!resetPopover.classList.contains("hidden") && !resetPopover.contains(e.target) && !resetBtn.contains(e.target)) {
             closePopover();
           }
-          if (!skinPopover.classList.contains("hidden") && !skinPopover.contains(e.target) && !monthSkinBtn.contains(e.target)) {
+          if (!skinPopover.classList.contains("hidden") && !skinPopover.contains(e.target) && !monthSkinBtn.contains(e.target) && (!settingsBtn || !settingsBtn.contains(e.target))) {
             closeSkinPopover();
           }
           if (!promptPopover.classList.contains("hidden") && !promptPopover.contains(e.target) && !editPromptBtn.contains(e.target)) {
