@@ -585,6 +585,50 @@
       background-color: #FFFFFF;
     }
 
+    .time-input-box {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      border: 1px solid #EAE2D7;
+      background-color: #FAF8F5;
+      color: var(--ink-primary);
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .time-input-box:focus {
+      border-color: var(--accent-focus);
+      background-color: #FFFFFF;
+    }
+
+    .sleep-preset-chip {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: #6B5F56;
+      background-color: #FAF6F0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .sleep-preset-chip:hover {
+      background-color: #F4EDE4;
+      color: #332C27;
+    }
+
+    .sleep-preset-chip.is-active {
+      background-color: var(--now-pill-bg);
+      border-color: var(--now-pill-border);
+      color: var(--now-pill-ink);
+      font-weight: 600;
+    }
+
     /* 时间轴单行布局：左侧 40px 胶囊轨（跨两行）+ 顶栏跨右两列（状态贴右上）+ 下方正文与打卡圈 */
     .timeline-row {
       position: relative;
@@ -1316,11 +1360,23 @@
             </div>
           </div>
         </div>
-        <p class="text-[11.5px] tracking-wide mt-1.5 flex items-center gap-1.5 opacity-85" style="color:var(--coral-sub-ink);">
-          <span>07:30 起 · 00:00 睡</span>
-          <span id="syncStatusSep" class="hidden opacity-60" aria-hidden="true">·</span>
-          <span id="syncStatusBadge" class="hidden"></span>
-        </p>
+        <div class="mt-1">
+          <button
+            id="sleepScheduleBtn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="sleepModal"
+            title="点击修改起床与睡觉时间"
+            class="inline-flex items-center gap-1 text-[11.5px] tracking-wide opacity-85 hover:opacity-100 rounded-full px-1.5 py-0.5 -ml-1.5 hover:bg-white/25 transition-colors cursor-pointer"
+            style="color:var(--coral-sub-ink);"
+          >
+            <span id="sleepScheduleText" class="tabular-nums">07:30 起 · 00:00 睡</span>
+            <svg class="w-2.5 h-2.5 opacity-60 no-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+            </svg>
+          </button>
+        </div>
       </div>
 
       <!-- 7日韩系手帐周历条 -->
@@ -1459,6 +1515,72 @@
       <span id="todoCountBadge" class="dock-count-dot hidden">0</span>
     </button>
   </nav>
+
+  <!-- 起床与睡觉时间编辑模态弹窗 -->
+  <div id="sleepModal" class="prompt-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="sleepModalTitle">
+    <div class="prompt-modal-card" style="max-width:360px;">
+      <div class="flex items-center justify-between gap-2 mb-3.5">
+        <h2 id="sleepModalTitle" class="text-[15px] font-semibold text-[#332C27]">作息时间</h2>
+        <button
+          id="closeSleepModalBtn"
+          type="button"
+          aria-label="关闭弹窗"
+          class="w-7 h-7 -mr-1 rounded-full inline-flex items-center justify-center text-[#8A7E74] hover:bg-[#F5F1EC] hover:text-[#332C27] transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-[11.5px] font-medium text-[#756A61]">起床时间</span>
+          <input id="wakeTimeInput" type="time" value="07:30" class="time-input-box" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-[11.5px] font-medium text-[#756A61]">睡觉时间</span>
+          <input id="sleepTimeInput" type="time" value="00:00" class="time-input-box" />
+        </label>
+      </div>
+
+      <div class="mt-3.5">
+        <span class="block text-[11px] font-medium text-[#8A7E74] mb-1.5">常用入睡时间</span>
+        <div id="sleepPresetRow" class="flex flex-wrap gap-1.5">
+          <button type="button" class="sleep-preset-chip" data-sleep-preset="22:30">22:30</button>
+          <button type="button" class="sleep-preset-chip" data-sleep-preset="23:00">23:00</button>
+          <button type="button" class="sleep-preset-chip" data-sleep-preset="23:30">23:30</button>
+          <button type="button" class="sleep-preset-chip" data-sleep-preset="00:00">00:00</button>
+          <button type="button" class="sleep-preset-chip" data-sleep-preset="00:30">00:30</button>
+          <button type="button" class="sleep-preset-chip" data-sleep-preset="01:00">01:00</button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-[#8A7E74] mt-3">保存后会同步更新「起床」与「离屏拐点」时段。</p>
+
+      <div class="flex items-center justify-between gap-2 mt-4">
+        <button
+          id="resetSleepBtn"
+          type="button"
+          class="text-[12px] font-medium text-[#8A7E74] hover:text-[#332C27] transition-colors cursor-pointer"
+        >恢复默认</button>
+        <div class="flex items-center gap-2">
+          <button
+            id="cancelSleepBtn"
+            type="button"
+            class="px-3.5 py-1.5 rounded-full text-[12px] font-medium text-[#6B5F56] hover:bg-[#F5F1EC] transition-colors cursor-pointer"
+          >取消</button>
+          <button
+            id="saveSleepBtn"
+            type="button"
+            class="px-4 py-1.5 rounded-full text-[12px] font-semibold text-[#FFFEFB] hover:opacity-90 transition-opacity cursor-pointer"
+            style="background-color:var(--now-dot);"
+          >保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- 小纸条 AI 提示词模态弹窗 -->
   <div id="promptPopover" class="prompt-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="promptModalTitle">
@@ -1914,12 +2036,21 @@
           }));
       }
 
+      function sanitizeTimeStr(val, fallback) {
+        if (typeof val === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(val.trim())) {
+          return val.trim();
+        }
+        return fallback;
+      }
+
       function getDefaultState() {
         return {
           mainTask: "",
           mantraIndex: 0,
           customNote: "",
           notePrompt: "",
+          wakeTime: "07:30",
+          sleepTime: "00:00",
           battery: "full",
           eveningPlan: "",
           checked: {},
@@ -1937,14 +2068,18 @@
             ? parsed.skinMonth
             : null;
         const notePrompt = typeof parsed.notePrompt === "string" ? parsed.notePrompt.trim().slice(0, 400) : "";
+        const wakeTime = sanitizeTimeStr(parsed.wakeTime, "07:30");
+        const sleepTime = sanitizeTimeStr(parsed.sleepTime, "00:00");
         const allTodos = sanitizeTodos(parsed.todos);
         const todayKey = getJournalDayKey();
         const savedDateKey = typeof parsed.dateKey === "string" && parsed.dateKey ? parsed.dateKey : todayKey;
-        // 若已跨过凌晨 04:00 进入新一天，自动开启新一天（保留月度皮肤、自定义提示词与未完成的随手记待办）
+        // 若已跨过凌晨 04:00 进入新一天，自动开启新一天（保留主题皮肤、作息时间、自定义提示词与未完成的随手记待办）
         if (savedDateKey !== todayKey) {
           return {
             ...getDefaultState(),
             notePrompt,
+            wakeTime,
+            sleepTime,
             todos: allTodos.filter((t) => !t.done),
             skinMonth,
             dateKey: todayKey,
@@ -1959,6 +2094,8 @@
               : 0,
           customNote: typeof parsed.customNote === "string" ? parsed.customNote.slice(0, 120) : "",
           notePrompt,
+          wakeTime,
+          sleepTime,
           battery: BATTERY_MODES[parsed.battery] ? parsed.battery : "full",
           eveningPlan: typeof parsed.eveningPlan === "string" ? parsed.eveningPlan.slice(0, 120) : "",
           checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
@@ -1986,18 +2123,8 @@
       let cloudPushTimer = null;
       let pendingCloudPush = false;
 
-      function setSyncStatus(text) {
-        const el = document.getElementById("syncStatusBadge");
-        const sep = document.getElementById("syncStatusSep");
-        if (!el || !CLOUD_SYNC_ENABLED) return;
-        if (!text) {
-          el.classList.add("hidden");
-          if (sep) sep.classList.add("hidden");
-          return;
-        }
-        el.textContent = text;
-        el.classList.remove("hidden");
-        if (sep) sep.classList.remove("hidden");
+      function setSyncStatus() {
+        // 后台静默云端同步，不在顶部展示同步状态文字
       }
 
       async function pushStateToCloud(useKeepalive) {
@@ -2054,6 +2181,7 @@
         if (mainInput && document.activeElement !== mainInput) {
           mainInput.value = state.mainTask;
         }
+        syncScheduleWithSleepTimes();
         applyMonthlySkin();
         renderMantra();
         renderTimeline();
@@ -2171,10 +2299,74 @@
         }).join("");
       }
 
-      function parseMinutes(hhmm, isEnd) {
+      function formatHHMM(totalMinutes) {
+        const norm = ((Math.round(totalMinutes) % (24 * 60)) + 24 * 60) % (24 * 60);
+        const h = Math.floor(norm / 60);
+        const m = norm % 60;
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      }
+
+      function formatDurationLabel(mins) {
+        const safe = Math.max(5, Math.round(mins));
+        const h = Math.floor(safe / 60);
+        const m = safe % 60;
+        if (h > 0 && m === 0) return `${h}h`;
+        if (h > 0 && m === 30) return `${h}.5h`;
+        if (h > 0) return `${h}h ${m}m`;
+        return `${m}m`;
+      }
+
+      function parseMinutes(hhmm) {
         const [h, m] = hhmm.split(":").map(Number);
-        if (isEnd && h === 0 && m === 0) return 24 * 60;
-        return h * 60 + m;
+        const total = h * 60 + m;
+        // 04:00 切日逻辑：00:00–03:59 视为当晚跨夜延续时段
+        return h < 4 ? total + 24 * 60 : total;
+      }
+
+      function syncScheduleWithSleepTimes() {
+        const wakeTime = sanitizeTimeStr(state.wakeTime, "07:30");
+        const sleepTime = sanitizeTimeStr(state.sleepTime, "00:00");
+        state.wakeTime = wakeTime;
+        state.sleepTime = sleepTime;
+
+        const headerText = document.getElementById("sleepScheduleText");
+        if (headerText) {
+          headerText.textContent = `${wakeTime} 起 · ${sleepTime} 睡`;
+        }
+
+        // 同步更新起床时段（0730）
+        const wakeSlot = SCHEDULE.find((s) => s.id === "0730");
+        if (wakeSlot) {
+          const wakeMins = parseMinutes(wakeTime);
+          const commuteStart = parseMinutes("08:30");
+          wakeSlot.start = wakeTime;
+          if (wakeMins < commuteStart) {
+            wakeSlot.end = "08:30";
+            wakeSlot.durationLabel = formatDurationLabel(commuteStart - wakeMins);
+          } else {
+            wakeSlot.end = formatHHMM(wakeMins + 30);
+            wakeSlot.durationLabel = "30m";
+          }
+        }
+
+        // 同步更新洗漱放松（2145）与离屏拐点（2320）
+        const relaxSlot = SCHEDULE.find((s) => s.id === "2145");
+        const offSlot = SCHEDULE.find((s) => s.id === "2320");
+        if (relaxSlot && offSlot) {
+          const relaxStart = parseMinutes("21:45");
+          const rawSleepMins = parseMinutes(sleepTime);
+          const sleepMins = Math.max(relaxStart + 45, rawSleepMins);
+          const offStart = Math.max(relaxStart + 15, sleepMins - 40);
+          const bedTarget = Math.max(offStart, sleepMins - 10);
+
+          relaxSlot.end = formatHHMM(offStart);
+          relaxSlot.durationLabel = formatDurationLabel(offStart - relaxStart);
+
+          offSlot.start = formatHHMM(offStart);
+          offSlot.end = formatHHMM(sleepMins);
+          offSlot.durationLabel = formatDurationLabel(sleepMins - offStart);
+          offSlot.desc = `手机插电放客厅/书桌 → 关大灯留暖光 → ${formatHHMM(bedTarget)} 前上床闭眼`;
+        }
       }
 
       function formatRemainSeconds(totalSeconds) {
@@ -2198,12 +2390,13 @@
 
       function getTemporalSnapshot() {
         const now = new Date();
-        const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        const adjHour = now.getHours() < 4 ? now.getHours() + 24 : now.getHours();
+        const nowSecs = adjHour * 3600 + now.getMinutes() * 60 + now.getSeconds();
         const map = {};
 
         for (const item of SCHEDULE) {
-          const s = parseMinutes(item.start, false) * 60;
-          const e = parseMinutes(item.end, true) * 60;
+          const s = parseMinutes(item.start) * 60;
+          const e = parseMinutes(item.end) * 60;
           if (nowSecs >= e) {
             map[item.id] = { phase: "past", remainText: "", pct: 100, start: item.start, end: item.end };
           } else if (nowSecs >= s && nowSecs < e) {
@@ -2899,6 +3092,81 @@
         const closePromptModalBtn = document.getElementById("closePromptModalBtn");
         const savePromptBtn = document.getElementById("savePromptBtn");
 
+        const sleepScheduleBtn = document.getElementById("sleepScheduleBtn");
+        const sleepModal = document.getElementById("sleepModal");
+        const wakeTimeInput = document.getElementById("wakeTimeInput");
+        const sleepTimeInput = document.getElementById("sleepTimeInput");
+        const sleepPresetRow = document.getElementById("sleepPresetRow");
+        const closeSleepModalBtn = document.getElementById("closeSleepModalBtn");
+        const cancelSleepBtn = document.getElementById("cancelSleepBtn");
+        const resetSleepBtn = document.getElementById("resetSleepBtn");
+        const saveSleepBtn = document.getElementById("saveSleepBtn");
+
+        function updateSleepPresetHighlight(val) {
+          if (!sleepPresetRow) return;
+          sleepPresetRow.querySelectorAll(".sleep-preset-chip").forEach((chip) => {
+            chip.classList.toggle("is-active", chip.dataset.sleepPreset === val);
+          });
+        }
+
+        function closeSleepModal() {
+          if (!sleepModal) return;
+          sleepModal.classList.add("hidden");
+        }
+
+        function openSleepModal() {
+          if (!sleepModal) return;
+          closePopover();
+          closeSkinPopover();
+          closePromptPopover();
+          if (wakeTimeInput) wakeTimeInput.value = state.wakeTime || "07:30";
+          if (sleepTimeInput) sleepTimeInput.value = state.sleepTime || "00:00";
+          updateSleepPresetHighlight(state.sleepTime || "00:00");
+          sleepModal.classList.remove("hidden");
+        }
+
+        if (sleepScheduleBtn) {
+          sleepScheduleBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openSleepModal();
+          });
+        }
+        if (closeSleepModalBtn) closeSleepModalBtn.addEventListener("click", closeSleepModal);
+        if (cancelSleepBtn) cancelSleepBtn.addEventListener("click", closeSleepModal);
+        if (sleepModal) {
+          sleepModal.addEventListener("click", (e) => {
+            if (e.target === sleepModal) closeSleepModal();
+          });
+        }
+        if (sleepTimeInput) {
+          sleepTimeInput.addEventListener("input", () => updateSleepPresetHighlight(sleepTimeInput.value));
+        }
+        if (sleepPresetRow) {
+          sleepPresetRow.addEventListener("click", (e) => {
+            const chip = e.target.closest(".sleep-preset-chip");
+            if (!chip || !sleepTimeInput) return;
+            sleepTimeInput.value = chip.dataset.sleepPreset;
+            updateSleepPresetHighlight(chip.dataset.sleepPreset);
+          });
+        }
+        if (resetSleepBtn) {
+          resetSleepBtn.addEventListener("click", () => {
+            if (wakeTimeInput) wakeTimeInput.value = "07:30";
+            if (sleepTimeInput) sleepTimeInput.value = "00:00";
+            updateSleepPresetHighlight("00:00");
+          });
+        }
+        if (saveSleepBtn) {
+          saveSleepBtn.addEventListener("click", () => {
+            state.wakeTime = sanitizeTimeStr(wakeTimeInput ? wakeTimeInput.value : "", "07:30");
+            state.sleepTime = sanitizeTimeStr(sleepTimeInput ? sleepTimeInput.value : "", "00:00");
+            syncScheduleWithSleepTimes();
+            saveState({ immediate: true });
+            renderTimeline();
+            closeSleepModal();
+          });
+        }
+
         function closePopover() {
           resetPopover.classList.add("hidden");
           resetBtn.setAttribute("aria-expanded", "false");
@@ -3043,10 +3311,15 @@
           const keptSkin = state.skinMonth;
           const keptTodos = state.todos || [];
           const keptPrompt = state.notePrompt || "";
+          const keptWake = state.wakeTime || "07:30";
+          const keptSleep = state.sleepTime || "00:00";
           state = getDefaultState();
           state.skinMonth = keptSkin;
           state.todos = keptTodos;
           state.notePrompt = keptPrompt;
+          state.wakeTime = keptWake;
+          state.sleepTime = keptSleep;
+          syncScheduleWithSleepTimes();
           saveState({ immediate: true });
           mainTaskInput.value = "";
           renderMantra();
@@ -3107,6 +3380,7 @@
             closePopover();
             closeSkinPopover();
             closePromptPopover();
+            closeSleepModal();
           }
         });
 
@@ -3167,6 +3441,7 @@
         history.scrollRestoration = "manual";
       }
 
+      syncScheduleWithSleepTimes();
       applyMonthlySkin();
       renderWeekHeader();
       renderMantra();
