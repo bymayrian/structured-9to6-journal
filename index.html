@@ -68,6 +68,10 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      scrollbar-gutter: stable;
+    }
+
     html,
     body {
       margin: 0;
@@ -86,6 +90,7 @@
     /* 韩系手帐本主纸面：轻盈点阵手帐纸 + 细描边 + 轻叠纸层次 */
     .journal-sheet {
       position: relative;
+      min-height: calc(100dvh - 48px);
       background-color: var(--paper-bg);
       background-image: radial-gradient(var(--paper-dot) 1.1px, transparent 1.1px);
       background-size: 20px 20px;
@@ -2955,6 +2960,7 @@
         if (alreadyOnSchedule) {
           centerActiveSlot(true);
         } else if (isTodo) {
+          window.scrollTo({ top: 0, behavior: "auto" });
           const input = document.getElementById("newTodoInput");
           if (input && window.innerWidth >= 640) input.focus();
         }
