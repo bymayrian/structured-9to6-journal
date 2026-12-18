@@ -170,30 +170,51 @@
       box-shadow: 0.5px 1px 0 var(--btn-shadow);
     }
 
-    /* 顶部置顶便签吸顶容器（适配 iOS 刘海安全区，层级位于时间轴之上、顶部气泡之下） */
+    /* 顶部置顶便签吸顶容器：全宽贴顶纸面蒙版 + 红线处柔羽化渐隐，杜绝顶部/两侧露字露边 */
     .pinned-sticky {
       position: sticky;
-      top: max(6px, env(safe-area-inset-top));
+      top: 0;
       z-index: 30;
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: 12px;
+      background-color: var(--paper-bg);
+      background-image: radial-gradient(var(--paper-dot) 1.1px, transparent 1.1px);
+      background-size: 20px 20px;
+      background-position: 10px 10px;
+    }
+
+    /* 划线位置下沿的柔白渐隐蒙版：滚动经过时平滑淡出 */
+    .pinned-sticky::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 18px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .pinned-sticky.is-stuck::after {
+      opacity: 1;
     }
 
     /* 顶部置顶便签盒：轻薄奶白便签 + 月度主题迷你胶带 */
     .pinned-memo {
       position: relative;
-      background-color: rgba(255, 253, 248, 0.96);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background-color: #FFFDF8;
       border: 1px dashed #E8DAC7;
       border-radius: 20px;
       box-shadow: 1.5px 2px 0 rgba(232, 220, 204, 0.32);
-      transition: box-shadow 0.2s ease, background-color 0.2s ease;
+      transition: box-shadow 0.2s ease;
     }
 
     .pinned-sticky.is-stuck .pinned-memo {
-      background-color: rgba(255, 254, 251, 0.98);
       box-shadow:
-        0 10px 26px -12px rgba(38, 38, 42, 0.14),
-        0 2px 10px -4px rgba(38, 38, 42, 0.06);
+        0 6px 20px -10px rgba(38, 38, 42, 0.12),
+        1.5px 2px 0 rgba(232, 220, 204, 0.28);
     }
 
     .memo-mini-tape {
@@ -851,7 +872,7 @@
 
     <!-- 顶部置顶便签栏（吸顶）：今日贯穿全天主线 + 今日小纸条 -->
     <div id="pinnedSentinel" class="h-px w-full pointer-events-none" aria-hidden="true"></div>
-    <section id="pinnedSection" class="pinned-sticky px-4 sm:px-5 pt-4 pb-3">
+    <section id="pinnedSection" class="pinned-sticky px-4 sm:px-5">
       <div class="pinned-memo px-4 pt-4 pb-3.5">
         <div class="memo-mini-tape" aria-hidden="true"></div>
 
