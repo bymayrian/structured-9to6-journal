@@ -1028,76 +1028,74 @@
       <div id="weekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
     </header>
 
-    <!-- 顶部双 Tab 切换条：今日日程 / 随手记待办 -->
-    <nav class="no-print px-4 sm:px-5 pt-4 pb-1" aria-label="视图切换">
-      <div class="mode-tabs" role="tablist">
-        <button
-          id="tabScheduleBtn"
-          type="button"
-          role="tab"
-          aria-selected="true"
-          aria-controls="scheduleView"
-          class="mode-tab-btn is-active"
-        >
-          <span>今日日程</span>
-        </button>
-        <button
-          id="tabTodoBtn"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          aria-controls="todoView"
-          class="mode-tab-btn"
-        >
-          <span>随手记</span>
-          <span id="todoCountBadge" class="tab-count-pill hidden">0</span>
-        </button>
-      </div>
-    </nav>
+    <!-- 顶部吸顶锚点区：上方 ONE THING + 今日小纸条，下方 今日日程 / 随手记 双 Tab -->
+    <div id="pinnedSentinel" class="h-px w-full pointer-events-none" aria-hidden="true"></div>
+    <section id="pinnedSection" class="pinned-sticky px-4 sm:px-5">
+      <div class="pinned-memo px-4 pt-4 pb-3.5">
+        <div class="memo-mini-tape" aria-hidden="true"></div>
 
-    <!-- Tab 1：今日日程（吸顶主线 + 今日小纸条 + 11时段时间轴） -->
-    <div id="scheduleView" role="tabpanel" aria-labelledby="tabScheduleBtn">
-      <!-- 顶部置顶便签栏（吸顶）：今日贯穿全天主线 + 今日小纸条 -->
-      <div id="pinnedSentinel" class="h-px w-full pointer-events-none" aria-hidden="true"></div>
-      <section id="pinnedSection" class="pinned-sticky px-4 sm:px-5">
-        <div class="pinned-memo px-4 pt-4 pb-3.5">
-          <div class="memo-mini-tape" aria-hidden="true"></div>
-
-          <div class="flex items-baseline gap-2.5">
-            <span class="font-hand text-[15px] font-bold tracking-wide shrink-0" style="color:var(--accent-label);">ONE THING</span>
-            <input
-              id="mainTaskInput"
-              type="text"
-              maxlength="60"
-              placeholder="写下今天贯穿全天的主线..."
-              class="journal-input text-[14.5px] sm:text-[15px] font-medium py-0.5"
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="mantra-callout mt-3 px-3.5 py-2.5">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="mantra-tag inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wide shrink-0">今日小纸条</span>
-              <button
-                id="nextMantraBtn"
-                type="button"
-                class="no-print text-[11px] font-medium bg-[#FFFEFB]/90 hover:bg-[#FFFEFB] px-2.5 py-0.5 rounded-full transition-colors shrink-0 whitespace-nowrap cursor-pointer"
-                style="border:1px solid var(--now-pill-border);color:var(--now-pill-ink);"
-              >换一句 ↻</button>
-            </div>
-            <p id="mantraText" class="text-[14px] sm:text-[14.5px] font-semibold leading-snug break-words" style="color:var(--coral-ink);"></p>
-          </div>
+        <div class="flex items-baseline gap-2.5">
+          <span class="font-hand text-[15px] font-bold tracking-wide shrink-0" style="color:var(--accent-label);">ONE THING</span>
+          <input
+            id="mainTaskInput"
+            type="text"
+            maxlength="60"
+            placeholder="写下今天贯穿全天的主线..."
+            class="journal-input text-[14.5px] sm:text-[15px] font-medium py-0.5"
+            autocomplete="off"
+          />
         </div>
-      </section>
 
-      <!-- 时间轴主区域 -->
+        <div class="mantra-callout mt-3 px-3.5 py-2.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="mantra-tag inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wide shrink-0">今日小纸条</span>
+            <button
+              id="nextMantraBtn"
+              type="button"
+              class="no-print text-[11px] font-medium bg-[#FFFEFB]/90 hover:bg-[#FFFEFB] px-2.5 py-0.5 rounded-full transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+              style="border:1px solid var(--now-pill-border);color:var(--now-pill-ink);"
+            >换一句 ↻</button>
+          </div>
+          <p id="mantraText" class="text-[14px] sm:text-[14.5px] font-semibold leading-snug break-words" style="color:var(--coral-ink);"></p>
+        </div>
+      </div>
+
+      <nav class="no-print mt-3" aria-label="视图切换">
+        <div class="mode-tabs" role="tablist">
+          <button
+            id="tabScheduleBtn"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="scheduleView"
+            class="mode-tab-btn is-active"
+          >
+            <span>今日日程</span>
+          </button>
+          <button
+            id="tabTodoBtn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="todoView"
+            class="mode-tab-btn"
+          >
+            <span>随手记</span>
+            <span id="todoCountBadge" class="tab-count-pill hidden">0</span>
+          </button>
+        </div>
+      </nav>
+    </section>
+
+    <!-- Tab 1：今日日程（11时段时间轴） -->
+    <div id="scheduleView" role="tabpanel" aria-labelledby="tabScheduleBtn">
       <section class="px-3 sm:px-4 pt-1" aria-label="每日时间轴">
         <div id="timelineContainer" class="flex flex-col"></div>
       </section>
     </div>
 
     <!-- Tab 2：随手记待办 -->
-    <div id="todoView" class="hidden px-4 sm:px-5 pt-4 pb-2" role="tabpanel" aria-labelledby="tabTodoBtn">
+    <div id="todoView" class="hidden px-4 sm:px-5 pt-2 pb-2" role="tabpanel" aria-labelledby="tabTodoBtn">
       <div class="todo-composer px-3.5 py-3 flex items-center gap-2.5">
         <input
           id="newTodoInput"
