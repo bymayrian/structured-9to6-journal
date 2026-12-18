@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="早9晚6手帐" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&family=Noto+Sans+SC:wght@400;500;600&family=Quicksand:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+SC:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -73,12 +73,12 @@
       overflow-x: clip;
       background-color: var(--desk-bg);
       color: var(--ink-primary);
-      font-family: "Quicksand", "Gowun Dodum", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
     .font-hand {
-      font-family: "Gaegu", "Quicksand", "Gowun Dodum", "PingFang SC", cursive, sans-serif;
+      font-family: "Gaegu", -apple-system, "PingFang SC", cursive, sans-serif;
     }
 
     /* 韩系手帐本主纸面：轻盈点阵手帐纸 + 细描边 + 轻叠纸层次 */
@@ -317,18 +317,12 @@
       border: none;
       color: var(--ink-primary);
       outline: none;
-      font-size: 14.5px;
+      font-size: 15px;
       padding: 2px 0;
     }
 
     .todo-plain-input::placeholder {
       color: #82756A;
-    }
-
-    @media (max-width: 640px) {
-      .todo-plain-input {
-        font-size: 16px;
-      }
     }
 
     .todo-item {
@@ -497,12 +491,6 @@
       transition: border-color 0.16s ease, background-color 0.16s ease;
     }
 
-    @media (max-width: 640px) {
-      .prompt-textarea {
-        font-size: 16px;
-      }
-    }
-
     .prompt-textarea:focus {
       border-color: var(--accent-focus);
       background-color: #FFFFFF;
@@ -632,9 +620,9 @@
       gap: 5px;
       padding: 2px 8px;
       border-radius: 9999px;
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 600;
-      line-height: 1.25;
+      line-height: 1.3;
       background-color: var(--now-pill-bg);
       border: 1px solid var(--now-pill-border);
       color: var(--now-pill-ink);
@@ -687,7 +675,7 @@
     }
 
     .now-ruler-time {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 500;
       font-variant-numeric: tabular-nums;
       color: #7D7066;
@@ -930,7 +918,7 @@
       opacity: 0.62;
     }
 
-    /* 手帐划线输入（移动端 16px 防止 iOS Safari 聚焦自动放大） */
+    /* 手帐划线输入 */
     .journal-input {
       width: 100%;
       background: transparent;
@@ -940,12 +928,6 @@
       outline: none;
       transition: border-color 0.18s ease;
       border-radius: 0;
-    }
-
-    @media (max-width: 640px) {
-      .journal-input {
-        font-size: 16px !important;
-      }
     }
 
     body {
@@ -1201,7 +1183,7 @@
             type="text"
             maxlength="60"
             placeholder="写下今天贯穿全天的主线..."
-            class="journal-input text-[14.5px] sm:text-[15px] font-medium py-0.5"
+            class="journal-input text-[15px] font-medium py-0.5"
             autocomplete="off"
           />
         </div>
@@ -1214,7 +1196,7 @@
               aria-expanded="false"
               aria-controls="promptPopover"
               title="点击修改小纸条的 AI 生成提示词"
-              class="mantra-tag inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wide shrink-0"
+              class="mantra-tag inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold tracking-wide shrink-0"
             >
               <span>今日小纸条</span>
               <svg class="w-2.5 h-2.5 opacity-65 no-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1225,11 +1207,11 @@
             <button
               id="nextMantraBtn"
               type="button"
-              class="no-print text-[11px] font-medium bg-[#FFFEFB]/90 hover:bg-[#FFFEFB] px-2.5 py-0.5 rounded-full transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+              class="no-print text-[11.5px] font-medium bg-[#FFFEFB]/90 hover:bg-[#FFFEFB] px-2.5 py-0.5 rounded-full transition-colors shrink-0 whitespace-nowrap cursor-pointer"
               style="border:1px solid var(--now-pill-border);color:var(--now-pill-ink);"
             >换一句 ↻</button>
           </div>
-          <p id="mantraText" class="text-[14.5px] sm:text-[15px] font-semibold leading-relaxed tracking-[0.01em] break-words" style="color:var(--coral-ink);"></p>
+          <p id="mantraText" class="text-[15px] font-semibold leading-relaxed break-words" style="color:var(--coral-ink);"></p>
 
           <!-- 页内提示词编辑气泡 -->
           <div id="promptPopover" class="prompt-popover hidden no-print" role="dialog" aria-label="编辑小纸条提示词">
@@ -2319,8 +2301,8 @@
                   type="text"
                   maxlength="60"
                   value="${escapeHtml(state.eveningPlan)}"
-                  placeholder="今晚打算...（例：读 20 页书 / 剪视频 40m / 拉伸）"
-                  class="journal-input text-[13px] py-1 text-[#473E38]"
+                  placeholder="今晚打算...（例：读书 / 运动）"
+                  class="journal-input text-[13px] py-1 text-[#332C27]"
                   autocomplete="off"
                 />
               </div>
@@ -2328,7 +2310,7 @@
           }
 
           const badgeHtml = item.badge
-            ? `<span class="badge-pill inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wide shrink-0" style="background-color:${item.badgeBg};--badge-border:${item.badgeBorder};color:${item.badgeColor};">${item.badge}</span>`
+            ? `<span class="badge-pill inline-flex items-center px-2 py-0.5 rounded-full text-[11.5px] font-semibold shrink-0" style="background-color:${item.badgeBg};--badge-border:${item.badgeBorder};color:${item.badgeColor};">${item.badge}</span>`
             : "";
 
           const cornerTapeHtml = item.cornerTapeBg
@@ -2356,7 +2338,7 @@
 
             <div class="meta-col">
               <div class="flex items-center gap-2 flex-wrap min-w-0">
-                <span class="text-[12px] font-semibold tabular-nums text-[#635850]">${item.start} – ${item.end}</span>
+                <span class="text-[11.5px] font-semibold tabular-nums text-[#635850]">${item.start} – ${item.end}</span>
                 <span class="text-[11.5px] tabular-nums text-[#74685F]">${item.durationLabel}</span>
                 ${badgeHtml}
               </div>
@@ -2364,9 +2346,9 @@
             </div>
 
             <div class="content-col">
-              <h2 class="row-title text-[15px] sm:text-[15.5px] font-semibold text-[#332C27] leading-snug tracking-[0.01em] break-words">${escapeHtml(displayTitle)}</h2>
+              <h2 class="row-title text-[15px] font-semibold text-[#332C27] leading-snug break-words">${escapeHtml(displayTitle)}</h2>
 
-              <p class="row-sub text-[13px] sm:text-[13.5px] text-[#5D534B] leading-[1.58] mt-1 break-words">${formatActionDesc(displayDesc)}</p>
+              <p class="row-sub text-[13px] text-[#5D534B] leading-[1.55] mt-1 break-words">${formatActionDesc(displayDesc)}</p>
 
               <div class="now-progress-anchor"></div>
 
@@ -2499,7 +2481,7 @@
                     <polyline points="20 6 9 17 4 12"></polyline>
                   </svg>
                 </button>
-                <span class="todo-text flex-1 min-w-0 text-[14.5px] leading-relaxed text-[#332C27] break-words cursor-pointer" data-todo-toggle="${escapeHtml(t.id)}">${escapeHtml(t.text)}</span>
+                <span class="todo-text flex-1 min-w-0 text-[15px] leading-relaxed text-[#332C27] break-words cursor-pointer" data-todo-toggle="${escapeHtml(t.id)}">${escapeHtml(t.text)}</span>
                 <button
                   type="button"
                   class="todo-del-btn"
