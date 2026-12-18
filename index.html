@@ -199,8 +199,18 @@
       transition: background-color 0.25s ease;
     }
 
-    .stationery-divider {
-      border-top: 1px dashed #ECE1D2;
+    /* 顶部心理暗示高亮条（跟随月度主题浅底 + 清晰加粗墨色，一眼稳住不秒回） */
+    .mantra-callout {
+      background-color: var(--now-pill-bg);
+      border: 1px solid var(--now-pill-border);
+      border-radius: 14px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .mantra-tag {
+      background-color: #FFFEFB;
+      border: 1px solid var(--now-pill-border);
+      color: var(--now-pill-ink);
     }
 
     /* 时间轴单行布局：左侧 40px 胶囊轨 + 中间内容 + 右侧 28px 打卡圈 */
@@ -803,7 +813,8 @@
                   <button
                     id="confirmResetBtn"
                     type="button"
-                    class="px-3 py-1 rounded-full text-[11.5px] font-medium bg-[#D17A73] hover:bg-[#C26962] text-[#FFFEFB] transition-colors cursor-pointer"
+                    class="px-3 py-1 rounded-full text-[11.5px] font-medium text-[#FFFEFB] hover:opacity-90 transition-opacity cursor-pointer"
+                    style="background-color:var(--now-dot);"
                   >确认重置</button>
                 </div>
               </div>
@@ -838,16 +849,17 @@
           />
         </div>
 
-        <div class="flex items-center justify-between gap-2 mt-3 pt-2.5 stationery-divider">
-          <p class="text-[12.5px] text-[#756A61] leading-snug flex items-center gap-1.5 min-w-0">
-            <span class="inline-block w-1.5 h-1.5 rounded-full shrink-0" style="background-color:var(--accent-dot);"></span>
-            <span id="mantraText"></span>
-          </p>
-          <button
-            id="nextMantraBtn"
-            type="button"
-            class="no-print text-[11.5px] font-medium text-[#8B6862] hover:text-[#63433E] bg-[#FFFEFB] border border-[#EFE3D3] px-2.5 py-0.5 rounded-full hover:bg-[#FBF5EC] transition-colors shrink-0 whitespace-nowrap cursor-pointer"
-          >换一句 ↻</button>
+        <div class="mantra-callout mt-3 px-3.5 py-2.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="mantra-tag inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wide shrink-0">防秒回 · 心理暗示</span>
+            <button
+              id="nextMantraBtn"
+              type="button"
+              class="no-print text-[11px] font-medium bg-[#FFFEFB]/90 hover:bg-[#FFFEFB] px-2.5 py-0.5 rounded-full transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+              style="border:1px solid var(--now-pill-border);color:var(--now-pill-ink);"
+            >换一句 ↻</button>
+          </div>
+          <p id="mantraText" class="text-[14px] sm:text-[14.5px] font-semibold leading-snug break-words" style="color:var(--coral-ink);"></p>
         </div>
       </div>
     </section>
@@ -999,30 +1011,30 @@
       ];
 
       const MANTRAS = [
-        "晚半小时回消息，天不会塌，专注会保住。",
-        "先推自己的主线，再回别人的紧急。",
-        "不秒回不是失礼，是成年人的边界。",
-        "小红点等批处理，整块脑力不可再生。",
-        "群里九成的热闹，都与今日主线无关。",
-        "把最清醒的时刻，留给自己最重要的事。",
-        "先专注 25 分钟，再抬头看手机。"
+        "晚半小时回消息，天不会塌，你的专注力才会保住。",
+        "先推完自己手头这 25 分钟，再去回别人的紧急。",
+        "不秒回不是失礼，是在保护你的整块脑力。",
+        "小红点留到 11:30 和 17:30 统一清，现在先别点开。",
+        "群聊里 90% 的消息，都和你今天的唯一主线无关。",
+        "别人随时能发消息，你有权按自己的节奏回复。",
+        "把手机翻扣在桌面上，做完这一小步再抬头。"
       ];
 
       const BATTERY_MODES = {
         full: {
           label: "满电",
-          title: "进门换挡 · 轻盈收尾",
-          desc: "换衣洗手吃晚饭，顺手清空桌面，给 19:45 留出好状态"
+          title: "进门换挡 · 轻盈备战晚间",
+          desc: "进门换衣洗手吃晚饭 → 19:30 清桌面倒水，准点开 19:45"
         },
         tired: {
           label: "疲惫",
-          title: "进门换挡 · 先躺 20 分钟",
-          desc: "不刷短视频，先闭眼或听白噪音回血，吃完再看今晚安排"
+          title: "进门换挡 · 先躺 20 分钟回血",
+          desc: "手机放客厅 → 闭眼平躺 20 分钟不刷视频 → 吃完饭再定今晚"
         },
         base: {
           label: "保底",
           title: "进门换挡 · 零内耗保底模式",
-          desc: "只做好吃饭、洗漱和早睡三件事，今晚允许什么都不学"
+          desc: "放弃今晚学习计划 → 只做：吃晚饭 → 洗澡 → 23:00 上床"
         }
       };
 
@@ -1040,7 +1052,7 @@
         moon: `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"></path></svg>`
       };
 
-      // 仅 4 个核心/防崩节点启用轻透便签底板与短 badge，其余常规行透出韩系方格纸
+      // 仅 4 个核心/防崩节点启用轻透便签底板与短 badge，其余常规行透出韩系点阵纸
       const SCHEDULE = [
         {
           id: "0730",
@@ -1048,8 +1060,8 @@
           end: "08:30",
           durationLabel: "1h",
           capsuleHeight: 46,
-          title: "醒来与温柔启动",
-          desc: "喝温水洗漱、吃早饭，不刷信息流",
+          title: "起床 · 喝水洗漱吃早饭",
+          desc: "先喝 1 杯温水 → 洗漱吃早饭 → 出门前不打开信息流",
           icon: "sun",
           capsuleBg: "#FBF1D9",
           capsuleBorder: "#EFE0BC",
@@ -1064,8 +1076,8 @@
           end: "09:00",
           durationLabel: "30m",
           capsuleHeight: 40,
-          title: "通勤与预热",
-          desc: "轻听播客，顺手定下今日唯一主线",
+          title: "通勤 · 定下今天唯一主线",
+          desc: "想清今天必须推进的那 1 件事 → 写进顶部 ONE THING",
           icon: "walk",
           capsuleBg: "#F4EFE8",
           capsuleBorder: "#E5DDD3",
@@ -1081,7 +1093,7 @@
           durationLabel: "2.5h",
           capsuleHeight: 74,
           title: "今日唯一主线",
-          desc: "关弹窗、静音群聊，只推进最重要的一件事",
+          desc: "消息静音、关无关网页 → 连推 2 个番茄钟不切屏",
           icon: "spark",
           capsuleBg: "#FBE5E1",
           capsuleBorder: "#F0CBC5",
@@ -1103,8 +1115,8 @@
           end: "12:00",
           durationLabel: "30m",
           capsuleHeight: 40,
-          title: "批处理消息",
-          desc: "集中回复上午消息与邮件，清空小红点",
+          title: "上午消息批处理",
+          desc: "集中回私信/群聊/邮件 → 标出下午要对接的 2 件事",
           icon: "inbox",
           capsuleBg: "#E9F1F6",
           capsuleBorder: "#D3E2EC",
@@ -1119,8 +1131,8 @@
           end: "13:30",
           durationLabel: "1.5h",
           capsuleHeight: 54,
-          title: "午饭与浅休",
-          desc: "离开工位慢慢吃饭，闭眼小憩 20 分钟回血",
+          title: "午饭 + 闭眼小憩 20 分钟",
+          desc: "离开工位吃午饭 → 设 20 分钟闹钟闭眼趴休（不刷短视频）",
           icon: "coffee",
           capsuleBg: "#FAEBDD",
           capsuleBorder: "#EDD6C0",
@@ -1136,7 +1148,7 @@
           durationLabel: "4h",
           capsuleHeight: 80,
           title: "下午协同与常规交付",
-          desc: "开会、沟通与琐事推进，按 25 分钟一小段来",
+          desc: "先清会议/沟通/零碎工单 → 复杂任务拆成 25 分钟一小步",
           icon: "layers",
           capsuleBg: "#EEF1F7",
           capsuleBorder: "#DCE2EE",
@@ -1151,8 +1163,8 @@
           end: "18:00",
           durationLabel: "30m",
           capsuleHeight: 40,
-          title: "收口与尾声批处理",
-          desc: "统一回复收尾消息，写下明天第一步后准点下班",
+          title: "下班收口 · 清消息定明早第一步",
+          desc: "统一回尾声消息 → 写下明早第一步 → 关电脑准点下班",
           icon: "checkList",
           capsuleBg: "#F3EFE9",
           capsuleBorder: "#E4DCD2",
@@ -1189,8 +1201,8 @@
           end: "21:45",
           durationLabel: "2h",
           capsuleHeight: 72,
-          title: "晚间纯净窗口",
-          desc: "属于自己的无打扰整块时间，轻盈投入",
+          title: "晚间纯净窗口 · 专注自选 1 件事",
+          desc: "手机开勿扰放 1 米外 → 只推进下面写好的这 1 件事",
           icon: "leaf",
           capsuleBg: "#E3F0E4",
           capsuleBorder: "#CBE0CD",
@@ -1212,8 +1224,8 @@
           end: "23:20",
           durationLabel: "1h 35m",
           capsuleHeight: 54,
-          title: "柔和慢放",
-          desc: "洗漱、轻阅读或随意放空，不再开启烧脑任务",
+          title: "洗漱护肤 · 彻底下线放松",
+          desc: "洗澡吹头护肤 → 追 1 集剧 / 翻闲书 / 拉伸，绝不碰工作",
           icon: "tea",
           capsuleBg: "#F6EFE7",
           capsuleBorder: "#E7DDD2",
@@ -1228,8 +1240,8 @@
           end: "00:00",
           durationLabel: "40m",
           capsuleHeight: 48,
-          title: "离屏拐点 · 手机放到床外",
-          desc: "调暗灯光、放下屏幕，00:00 前自然入睡",
+          title: "离屏拐点 · 手机放床外充电",
+          desc: "手机插电放客厅/书桌 → 关大灯留暖光 → 23:50 前上床闭眼",
           icon: "moon",
           capsuleBg: "#ECE7F6",
           capsuleBorder: "#D9D0EA",
@@ -1245,6 +1257,12 @@
         }
       ];
 
+      // 按凌晨 04:00 切日，避免 00:10 晚睡时误清空当天打卡
+      function getJournalDayKey(now = new Date()) {
+        const shifted = new Date(now.getTime() - 4 * 60 * 60 * 1000);
+        return `${shifted.getFullYear()}-${String(shifted.getMonth() + 1).padStart(2, "0")}-${String(shifted.getDate()).padStart(2, "0")}`;
+      }
+
       function getDefaultState() {
         return {
           mainTask: "",
@@ -1253,6 +1271,7 @@
           eveningPlan: "",
           checked: {},
           skinMonth: null, // null 表示自动跟随当前日历月份（1-12）
+          dateKey: getJournalDayKey(),
           updatedAt: 0
         };
       }
@@ -1263,6 +1282,17 @@
           typeof parsed.skinMonth === "number" && parsed.skinMonth >= 1 && parsed.skinMonth <= 12
             ? parsed.skinMonth
             : null;
+        const todayKey = getJournalDayKey();
+        const savedDateKey = typeof parsed.dateKey === "string" && parsed.dateKey ? parsed.dateKey : todayKey;
+        // 若已跨过凌晨 04:00 进入新一天，自动开启新一天（保留月度皮肤设置）
+        if (savedDateKey !== todayKey) {
+          return {
+            ...getDefaultState(),
+            skinMonth,
+            dateKey: todayKey,
+            updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : 0
+          };
+        }
         return {
           mainTask: typeof parsed.mainTask === "string" ? parsed.mainTask.slice(0, 120) : "",
           mantraIndex:
@@ -1273,6 +1303,7 @@
           eveningPlan: typeof parsed.eveningPlan === "string" ? parsed.eveningPlan.slice(0, 120) : "",
           checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
           skinMonth,
+          dateKey: todayKey,
           updatedAt: typeof parsed.updatedAt === "number" && parsed.updatedAt > 0 ? parsed.updatedAt : 0
         };
       }
@@ -1305,7 +1336,7 @@
         el.classList.remove("hidden");
       }
 
-      async function pushStateToCloud() {
+      async function pushStateToCloud(useKeepalive) {
         if (!CLOUD_SYNC_ENABLED) return;
         setSyncStatus("同步中...");
         try {
@@ -1313,6 +1344,7 @@
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             cache: "no-store",
+            keepalive: Boolean(useKeepalive),
             body: JSON.stringify(state)
           });
           if (!res.ok) throw new Error("sync failed");
@@ -1324,14 +1356,28 @@
         }
       }
 
+      function flushPendingCloudPush() {
+        if (!CLOUD_SYNC_ENABLED) return;
+        if (cloudPushTimer || pendingCloudPush) {
+          clearTimeout(cloudPushTimer);
+          cloudPushTimer = null;
+          pushStateToCloud(true);
+        }
+      }
+
       function scheduleCloudPush(immediate) {
         if (!CLOUD_SYNC_ENABLED) return;
         clearTimeout(cloudPushTimer);
+        cloudPushTimer = null;
         if (immediate) {
-          pushStateToCloud();
+          pushStateToCloud(false);
         } else {
+          pendingCloudPush = true;
           setSyncStatus("同步中...");
-          cloudPushTimer = setTimeout(pushStateToCloud, 450);
+          cloudPushTimer = setTimeout(() => {
+            cloudPushTimer = null;
+            pushStateToCloud(false);
+          }, 450);
         }
       }
 
@@ -1352,7 +1398,7 @@
       async function pullStateFromCloud(isInitial) {
         if (!CLOUD_SYNC_ENABLED) return;
         const activeTag = document.activeElement ? document.activeElement.tagName : "";
-        if (!isInitial && activeTag === "INPUT") return;
+        if (!isInitial && (activeTag === "INPUT" || cloudPushTimer || pendingCloudPush)) return;
 
         try {
           const res = await fetch("/api/state", { cache: "no-store" });
@@ -1375,6 +1421,7 @@
 
       function saveState(options) {
         const immediate = Boolean(options && options.immediate);
+        state.dateKey = getJournalDayKey();
         state.updatedAt = Date.now();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1673,8 +1720,8 @@
                   type="text"
                   maxlength="60"
                   value="${escapeHtml(state.eveningPlan)}"
-                  placeholder="今晚打算..."
-                  class="journal-input text-[13px] py-1 text-[#3D332C]"
+                  placeholder="今晚打算...（例：读 20 页书 / 剪视频 40m / 拉伸）"
+                  class="journal-input text-[13px] py-1 text-[#473E38]"
                   autocomplete="off"
                 />
               </div>
@@ -1750,6 +1797,7 @@
             state.eveningPlan = e.target.value;
             saveState();
           });
+          eveningInput.addEventListener("blur", flushPendingCloudPush);
         }
 
         updateProgress();
@@ -1826,6 +1874,7 @@
           saveState();
           syncCoreMainTitle();
         });
+        mainTaskInput.addEventListener("blur", flushPendingCloudPush);
 
         document.getElementById("nextMantraBtn").addEventListener("click", () => {
           state.mantraIndex = (state.mantraIndex + 1) % MANTRAS.length;
@@ -2010,8 +2059,10 @@
         }
 
         document.addEventListener("visibilitychange", () => {
-          if (!document.hidden) refreshLiveState();
+          if (document.hidden) flushPendingCloudPush();
+          else refreshLiveState();
         });
+        window.addEventListener("pagehide", flushPendingCloudPush);
         window.addEventListener("pageshow", refreshLiveState);
         window.addEventListener("focus", refreshLiveState);
         window.addEventListener("online", () => {
