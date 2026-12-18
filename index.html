@@ -510,36 +510,65 @@
       color: var(--coral-ink);
     }
 
-    /* 小纸条提示词编辑气泡 */
-    .prompt-popover {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: calc(100% + 8px);
-      background-color: #FFFEFB;
-      border: 1px solid #E8DFD3;
-      border-radius: 18px;
-      padding: 13px 14px;
+    /* 小纸条提示词模态弹窗 */
+    .prompt-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background-color: rgba(34, 30, 27, 0.24);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      animation: modalFadeIn 0.18s ease-out;
+    }
+
+    .prompt-modal-backdrop.hidden {
+      display: none;
+    }
+
+    .prompt-modal-card {
+      width: 100%;
+      max-width: 420px;
+      background-color: #FFFFFF;
+      border-radius: 24px;
+      padding: 20px 20px 18px;
       box-shadow:
-        2px 3px 0 rgba(232, 222, 210, 0.55),
-        0 14px 28px -12px rgba(95, 78, 66, 0.2);
-      z-index: 46;
-      transform-origin: top left;
-      animation: popIn 0.15s ease-out;
+        0 24px 54px -16px rgba(32, 26, 22, 0.24),
+        0 4px 12px -4px rgba(32, 26, 22, 0.08);
+      animation: modalCardIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalCardIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .prompt-textarea {
       width: 100%;
       resize: vertical;
-      min-height: 82px;
-      max-height: 180px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      border: 1px solid #E8DFD3;
-      background-color: #FAF7F2;
+      min-height: 118px;
+      max-height: 220px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1px solid #EAE2D7;
+      background-color: #FAF8F5;
       color: var(--ink-primary);
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 13.5px;
+      line-height: 1.6;
       outline: none;
       transition: border-color 0.16s ease, background-color 0.16s ease;
     }
@@ -1331,38 +1360,6 @@
             >换一句 ↻</button>
           </div>
           <p id="mantraText" class="text-[15px] font-medium leading-[1.6] break-words" style="color:color-mix(in srgb, var(--coral-ink) 62%, #332C27);"></p>
-
-          <!-- 页内提示词编辑气泡 -->
-          <div id="promptPopover" class="prompt-popover hidden no-print" role="dialog" aria-label="编辑小纸条提示词">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-[12px] font-semibold text-[#473E38]">小纸条 AI 提示词</span>
-              <button
-                id="resetPromptBtn"
-                type="button"
-                class="text-[11px] font-medium text-[#8A7E74] hover:text-[#473E38] cursor-pointer"
-              >恢复默认</button>
-            </div>
-            <textarea
-              id="notePromptInput"
-              maxlength="400"
-              class="prompt-textarea"
-              placeholder="输入你希望小纸条呈现的语气和内容方向..."
-            ></textarea>
-            <p class="text-[10.5px] text-[#8A7E74] mt-1.5">会自动附带你的今日主线、当前时段和晚间电量给 AI 参考。</p>
-            <div class="flex items-center justify-end gap-2 mt-2.5">
-              <button
-                id="cancelPromptBtn"
-                type="button"
-                class="px-2.5 py-1 rounded-full text-[11.5px] text-[#6B5F56] hover:bg-[#F7F1E9] transition-colors cursor-pointer"
-              >取消</button>
-              <button
-                id="savePromptBtn"
-                type="button"
-                class="px-3 py-1 rounded-full text-[11.5px] font-semibold text-[#FFFEFB] hover:opacity-90 transition-opacity cursor-pointer"
-                style="background-color:var(--now-dot);"
-              >保存并换一句</button>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -1454,6 +1451,53 @@
       <span id="todoCountBadge" class="dock-count-dot hidden">0</span>
     </button>
   </nav>
+
+  <!-- 小纸条 AI 提示词模态弹窗 -->
+  <div id="promptPopover" class="prompt-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="promptModalTitle">
+    <div class="prompt-modal-card">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 id="promptModalTitle" class="text-[15px] font-semibold text-[#332C27]">小纸条提示词</h2>
+        <button
+          id="closePromptModalBtn"
+          type="button"
+          aria-label="关闭弹窗"
+          class="w-7 h-7 -mr-1 rounded-full inline-flex items-center justify-center text-[#8A7E74] hover:bg-[#F5F1EC] hover:text-[#332C27] transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <textarea
+        id="notePromptInput"
+        maxlength="400"
+        class="prompt-textarea"
+        placeholder="输入你希望小纸条呈现的语气和内容方向..."
+      ></textarea>
+      <p class="text-[11.5px] text-[#8A7E74] mt-2">会自动附带你的今日主线、当前时段和晚间电量给 AI 参考。</p>
+      <div class="flex items-center justify-between gap-2 mt-4">
+        <button
+          id="resetPromptBtn"
+          type="button"
+          class="text-[12px] font-medium text-[#8A7E74] hover:text-[#332C27] transition-colors cursor-pointer"
+        >恢复默认</button>
+        <div class="flex items-center gap-2">
+          <button
+            id="cancelPromptBtn"
+            type="button"
+            class="px-3.5 py-1.5 rounded-full text-[12px] font-medium text-[#6B5F56] hover:bg-[#F5F1EC] transition-colors cursor-pointer"
+          >取消</button>
+          <button
+            id="savePromptBtn"
+            type="button"
+            class="px-4 py-1.5 rounded-full text-[12px] font-semibold text-[#FFFEFB] hover:opacity-90 transition-opacity cursor-pointer"
+            style="background-color:var(--now-dot);"
+          >保存并换一句</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -2839,6 +2883,7 @@
         const notePromptInput = document.getElementById("notePromptInput");
         const resetPromptBtn = document.getElementById("resetPromptBtn");
         const cancelPromptBtn = document.getElementById("cancelPromptBtn");
+        const closePromptModalBtn = document.getElementById("closePromptModalBtn");
         const savePromptBtn = document.getElementById("savePromptBtn");
 
         function closePopover() {
@@ -2907,6 +2952,10 @@
         });
 
         cancelPromptBtn.addEventListener("click", closePromptPopover);
+        if (closePromptModalBtn) closePromptModalBtn.addEventListener("click", closePromptPopover);
+        promptPopover.addEventListener("click", (e) => {
+          if (e.target === promptPopover) closePromptPopover();
+        });
 
         savePromptBtn.addEventListener("click", () => {
           const val = notePromptInput.value.trim().slice(0, 400);
@@ -3025,9 +3074,6 @@
           }
           if (!skinPopover.classList.contains("hidden") && !skinPopover.contains(e.target) && !monthSkinBtn.contains(e.target) && (!settingsBtn || !settingsBtn.contains(e.target))) {
             closeSkinPopover();
-          }
-          if (!promptPopover.classList.contains("hidden") && !promptPopover.contains(e.target) && !editPromptBtn.contains(e.target)) {
-            closePromptPopover();
           }
         });
 
