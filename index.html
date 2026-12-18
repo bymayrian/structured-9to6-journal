@@ -22,12 +22,12 @@
     :root {
       --desk-bg: #FFFFFF;
       --paper-bg: #FFFFFF;
-      --paper-dot: rgba(186, 171, 156, 0.36);
+      --paper-dot: rgba(186, 171, 156, 0.28);
       --paper-border: #EAE2D7;
       --paper-stack: #F3ECE2;
       --coral-bar: #F5C2BD;
-      --coral-ink: #643E3B;
-      --coral-sub-ink: #754B47;
+      --coral-ink: #573330;
+      --coral-sub-ink: #643D3A;
       --coral-border-dash: rgba(162, 102, 96, 0.24);
       --btn-ink: #6C4643;
       --btn-border: rgba(176, 118, 112, 0.18);
@@ -56,9 +56,9 @@
       --now-bar-track: rgba(226, 180, 174, 0.28);
       --spine-elapsed: #ECC0BB;
       --spine-color: #EAE2D9;
-      --ink-primary: #473E38;
-      --ink-secondary: #756A61;
-      --ink-muted: #84786F;
+      --ink-primary: #332C27;
+      --ink-secondary: #5D534B;
+      --ink-muted: #70645B;
     }
 
     * {
@@ -322,7 +322,7 @@
     }
 
     .todo-plain-input::placeholder {
-      color: #9E9185;
+      color: #82756A;
     }
 
     @media (max-width: 640px) {
@@ -585,20 +585,27 @@
     }
 
     .timeline-row.is-past .meta-col {
-      opacity: 0.48;
+      opacity: 0.58;
       filter: grayscale(0.45);
       transition: opacity 0.2s ease, filter 0.2s ease;
     }
 
     .timeline-row.is-past .content-col {
-      opacity: 0.46;
+      opacity: 0.56;
       transition: opacity 0.2s ease;
     }
 
     .timeline-row.is-past .check-col {
-      opacity: 0.46;
+      opacity: 0.52;
       filter: grayscale(0.4);
       transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    /* 行动步骤箭头轻柔退色，强化视觉分段扫描 */
+    .step-arrow {
+      color: #B4A597;
+      margin: 0 2px;
+      font-weight: 500;
     }
 
     .timeline-row.is-past.is-highlight .row-backdrop {
@@ -680,16 +687,16 @@
     }
 
     .now-ruler-time {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 500;
       font-variant-numeric: tabular-nums;
-      color: #A3968B;
+      color: #7D7066;
       white-space: nowrap;
       line-height: 1;
     }
 
     .now-ruler-time.is-end {
-      color: #8E8075;
+      color: #6B5F55;
     }
 
     .now-progress-track {
@@ -947,7 +954,7 @@
     }
 
     .journal-input::placeholder {
-      color: #9A8B7E;
+      color: #82756A;
     }
 
     .journal-input:focus {
@@ -1222,7 +1229,7 @@
               style="border:1px solid var(--now-pill-border);color:var(--now-pill-ink);"
             >换一句 ↻</button>
           </div>
-          <p id="mantraText" class="text-[14px] sm:text-[14.5px] font-semibold leading-snug break-words" style="color:var(--coral-ink);"></p>
+          <p id="mantraText" class="text-[14.5px] sm:text-[15px] font-semibold leading-relaxed tracking-[0.01em] break-words" style="color:var(--coral-ink);"></p>
 
           <!-- 页内提示词编辑气泡 -->
           <div id="promptPopover" class="prompt-popover hidden no-print" role="dialog" aria-label="编辑小纸条提示词">
@@ -2258,6 +2265,10 @@
           .replace(/"/g, "&quot;");
       }
 
+      function formatActionDesc(str) {
+        return escapeHtml(str).replace(/\s*→\s*/g, '<span class="step-arrow" aria-hidden="true">→</span>');
+      }
+
       function renderTimeline() {
         const container = document.getElementById("timelineContainer");
         container.innerHTML = "";
@@ -2345,17 +2356,17 @@
 
             <div class="meta-col">
               <div class="flex items-center gap-2 flex-wrap min-w-0">
-                <span class="text-[11.5px] font-semibold tabular-nums text-[#7C7066]">${item.start} – ${item.end}</span>
-                <span class="text-[11px] tabular-nums text-[#8A7E74]">${item.durationLabel}</span>
+                <span class="text-[12px] font-semibold tabular-nums text-[#635850]">${item.start} – ${item.end}</span>
+                <span class="text-[11.5px] tabular-nums text-[#74685F]">${item.durationLabel}</span>
                 ${badgeHtml}
               </div>
               <span class="now-slot-anchor inline-flex items-center ml-auto shrink-0"></span>
             </div>
 
             <div class="content-col">
-              <h2 class="row-title text-[14.5px] sm:text-[15px] font-semibold text-[#473E38] leading-snug break-words">${escapeHtml(displayTitle)}</h2>
+              <h2 class="row-title text-[15px] sm:text-[15.5px] font-semibold text-[#332C27] leading-snug tracking-[0.01em] break-words">${escapeHtml(displayTitle)}</h2>
 
-              <p class="row-sub text-[12.5px] text-[#756A61] leading-relaxed mt-0.5 break-words">${escapeHtml(displayDesc)}</p>
+              <p class="row-sub text-[13px] sm:text-[13.5px] text-[#5D534B] leading-[1.58] mt-1 break-words">${formatActionDesc(displayDesc)}</p>
 
               <div class="now-progress-anchor"></div>
 
@@ -2418,7 +2429,7 @@
         const titleEl = row.querySelector(".row-title");
         const descEl = row.querySelector(".row-sub");
         if (titleEl) titleEl.textContent = mode.title;
-        if (descEl) descEl.textContent = mode.desc;
+        if (descEl) descEl.innerHTML = formatActionDesc(mode.desc);
         const checkBtn = row.querySelector(".circle-check");
         if (checkBtn) {
           const isDone = Boolean(state.checked["1800"]);
@@ -2488,7 +2499,7 @@
                     <polyline points="20 6 9 17 4 12"></polyline>
                   </svg>
                 </button>
-                <span class="todo-text flex-1 min-w-0 text-[14.5px] leading-snug text-[#473E38] break-words cursor-pointer" data-todo-toggle="${escapeHtml(t.id)}">${escapeHtml(t.text)}</span>
+                <span class="todo-text flex-1 min-w-0 text-[14.5px] leading-relaxed text-[#332C27] break-words cursor-pointer" data-todo-toggle="${escapeHtml(t.id)}">${escapeHtml(t.text)}</span>
                 <button
                   type="button"
                   class="todo-del-btn"
