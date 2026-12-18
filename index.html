@@ -206,6 +206,7 @@
       border-radius: 9999px;
       background: #FFFFFF;
       border: none;
+      touch-action: manipulation;
       box-shadow:
         0 8px 24px -6px rgba(32, 30, 28, 0.14),
         0 2px 6px -2px rgba(32, 30, 28, 0.06);
@@ -1490,7 +1491,7 @@
       aria-selected="true"
       aria-controls="scheduleView"
       aria-label="今日日程"
-      title="今日日程"
+      title="今日日程（双击定位到正在进行）"
       class="dock-icon-btn is-active"
     >
       <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2946,6 +2947,7 @@
         if (!tabScheduleBtn || !tabTodoBtn || !scheduleView || !todoView) return;
 
         const alreadyOnSchedule = !isTodo && !scheduleView.classList.contains("hidden");
+        if (alreadyOnSchedule) return;
 
         if (dock) dock.classList.toggle("is-todo", isTodo);
         tabScheduleBtn.classList.toggle("is-active", !isTodo);
@@ -2957,9 +2959,7 @@
 
         triggerDockPop(isTodo ? tabTodoBtn : tabScheduleBtn);
 
-        if (alreadyOnSchedule) {
-          centerActiveSlot(true);
-        } else if (isTodo) {
+        if (isTodo) {
           window.scrollTo({ top: 0, behavior: "auto" });
           const input = document.getElementById("newTodoInput");
           if (input && window.innerWidth >= 640) input.focus();
@@ -3334,9 +3334,30 @@
           closePopover();
         });
 
-        // 双 Tab 切换与随手记待办交互
-        document.getElementById("tabScheduleBtn").addEventListener("click", () => switchActiveTab("schedule"));
-        document.getElementById("tabTodoBtn").addEventListener("click", () => switchActiveTab("todo"));
+        // 双 Tab 切换与随手记待办交互（双击日程图标定位到「正在进行」）
+        const tabScheduleBtn = document.getElementById("tabScheduleBtn");
+        let lastScheduleTapAt = 0;
+        tabScheduleBtn.addEventListener("click", () => {
+          const now = Date.now();
+          const scheduleView = document.getElementById("scheduleView");
+          const onSchedule = scheduleView && !scheduleView.classList.contains("hidden");
+          if (!onSchedule) {
+            switchActiveTab("schedule");
+            lastScheduleTapAt = now;
+            return;
+          }
+          if (now - lastScheduleTapAt <= 400) {
+            lastScheduleTapAt = 0;
+            triggerDockPop(tabScheduleBtn);
+            centerActiveSlot(true);
+          } else {
+            lastScheduleTapAt = now;
+          }
+        });
+        document.getElementById("tabTodoBtn").addEventListener("click", () => {
+          lastScheduleTapAt = 0;
+          switchActiveTab("todo");
+        });
 
         const newTodoInput = document.getElementById("newTodoInput");
         document.getElementById("addTodoBtn").addEventListener("click", addTodoItem);
