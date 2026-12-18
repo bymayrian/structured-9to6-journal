@@ -307,25 +307,59 @@
       box-shadow: 0 3px 12px 0 rgba(38, 38, 42, 0.08);
     }
 
-    /* 三态时态感知：已过去时段轻柔退后，突出「正在进行」与「未开始」 */
+    /* 三态时态感知：已过去时段整体降饱和退后，把视觉焦点彻底让给「正在进行」与「未开始」 */
     .timeline-row.is-past .spine-line {
       background-color: var(--spine-elapsed);
+      opacity: 0.55;
     }
 
     .timeline-row.is-now .spine-line {
       background: linear-gradient(to bottom, var(--spine-elapsed) 0%, var(--spine-elapsed) 50%, var(--spine-color) 50%, var(--spine-color) 100%);
     }
 
-    .timeline-row.is-past:not(.is-done) .node-capsule svg {
-      opacity: 0.72;
+    /* 胶囊保持 opacity: 1 实底绝不透线，用降饱和+提亮退成浅纸感 */
+    .timeline-row.is-past .node-capsule {
+      filter: grayscale(0.62) brightness(1.04);
+      transition: filter 0.2s ease;
     }
 
-    .timeline-row.is-past:not(.is-done) .row-title {
-      color: #6B615A;
+    .timeline-row.is-past .node-capsule svg {
+      opacity: 0.45;
     }
 
-    .timeline-row.is-past:not(.is-done) .row-sub {
-      opacity: 0.82;
+    .timeline-row.is-past .meta-col {
+      opacity: 0.48;
+      filter: grayscale(0.45);
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .timeline-row.is-past .content-col {
+      opacity: 0.46;
+      transition: opacity 0.2s ease;
+    }
+
+    .timeline-row.is-past .check-col {
+      opacity: 0.46;
+      filter: grayscale(0.4);
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .timeline-row.is-past.is-highlight .row-backdrop {
+      filter: grayscale(0.6);
+      opacity: 0.52;
+      box-shadow: none;
+    }
+
+    .timeline-row.is-past .row-corner-tape {
+      opacity: 0.22;
+      filter: grayscale(0.6);
+    }
+
+    .timeline-row.is-past:hover .meta-col,
+    .timeline-row.is-past:hover .content-col,
+    .timeline-row.is-past:hover .check-col {
+      opacity: 0.78;
+      filter: none;
     }
 
     .now-pill {
