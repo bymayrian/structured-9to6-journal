@@ -244,12 +244,50 @@
       box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.92);
     }
 
-    /* 随手记待办列表 */
+    /* 随手记待办输入行：无底卡直接写在点阵纸上，左侧 22px 加号圆与下方打卡圈垂直对齐 */
     .todo-composer {
-      background-color: #FFFDF8;
-      border: 1px dashed #E8DAC7;
-      border-radius: 18px;
-      box-shadow: 1.5px 2px 0 rgba(232, 220, 204, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 8px 12px 10px;
+      border-bottom: 1px solid #EFE7DC;
+      transition: border-color 0.18s ease;
+    }
+
+    .todo-composer:focus-within {
+      border-bottom-color: var(--accent-focus);
+    }
+
+    .todo-plus-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      border: 1.5px dashed #CBBDB0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #A29487;
+      flex-shrink: 0;
+    }
+
+    .todo-plain-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--ink-primary);
+      outline: none;
+      font-size: 14.5px;
+      padding: 2px 0;
+    }
+
+    .todo-plain-input::placeholder {
+      color: #9E9185;
+    }
+
+    @media (max-width: 640px) {
+      .todo-plain-input {
+        font-size: 16px;
+      }
     }
 
     .todo-item {
@@ -1187,22 +1225,28 @@
       </section>
     </div>
 
-    <!-- Tab 2：随手记待办 -->
-    <div id="todoView" class="hidden px-4 sm:px-5 pt-2 pb-2" role="tabpanel" aria-labelledby="tabTodoBtn">
-      <div class="todo-composer px-3.5 py-3 flex items-center gap-2.5">
+    <!-- Tab 2：随手记待办（无底卡，直接写在点阵手帐纸上） -->
+    <div id="todoView" class="hidden px-4 sm:px-5 pt-1 pb-2" role="tabpanel" aria-labelledby="tabTodoBtn">
+      <div class="todo-composer">
+        <span class="todo-plus-circle" aria-hidden="true">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </span>
         <input
           id="newTodoInput"
           type="text"
           maxlength="80"
           placeholder="随手记一件待办，回车即存..."
-          class="journal-input text-[14.5px] py-1"
+          class="todo-plain-input flex-1 min-w-0"
           autocomplete="off"
         />
         <button
           id="addTodoBtn"
           type="button"
-          class="px-3.5 py-1.5 rounded-full text-[12px] font-semibold text-[#FFFEFB] shrink-0 whitespace-nowrap hover:opacity-90 transition-opacity cursor-pointer"
-          style="background-color:var(--now-dot);"
+          class="px-3 py-1 rounded-full text-[11.5px] font-semibold shrink-0 whitespace-nowrap hover:opacity-85 transition-opacity cursor-pointer"
+          style="background-color:var(--now-pill-bg);border:1px solid var(--now-pill-border);color:var(--now-pill-ink);"
         >记下</button>
       </div>
 
