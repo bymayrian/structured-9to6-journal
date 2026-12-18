@@ -448,12 +448,12 @@
       transition: background-color 0.25s ease;
     }
 
-    /* 顶部「今日小纸条」比外围奶黄浅一度的无边框柔和提亮区 */
+    /* 顶部「今日小纸条」纯白底 + 极弱柔边 */
     .mantra-callout {
-      background-color: #FFFEFA;
-      border: none;
+      background-color: #FFFFFF;
+      border: 1px solid rgba(224, 212, 196, 0.48);
       border-radius: 16px;
-      transition: background-color 0.25s ease;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
     .mantra-text-enter {
@@ -472,15 +472,15 @@
     }
 
     .mantra-tag {
-      background-color: #FAF5EC;
-      border: none;
+      background-color: #FFFFFF;
+      border: 1px solid rgba(224, 212, 196, 0.58);
       color: #7D6D60;
       cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
     }
 
     .mantra-tag:hover {
-      background-color: #F4EDE2;
+      background-color: #FAF7F2;
       color: #54473D;
     }
 
@@ -489,15 +489,15 @@
     }
 
     .mantra-refresh-btn {
-      background-color: #FAF5EC;
-      border: none;
+      background-color: #FFFFFF;
+      border: 1px solid rgba(224, 212, 196, 0.58);
       color: #7D6D60;
       cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
 
     .mantra-refresh-btn:hover {
-      background-color: #F4EDE2;
+      background-color: #FAF7F2;
       color: #54473D;
     }
 
