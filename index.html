@@ -2342,7 +2342,8 @@
 
         const rowRect = activeRow.getBoundingClientRect();
         const rowAbsTop = window.scrollY + rowRect.top;
-        const targetY = rowAbsTop - stickyOffset - (availableHeight - rowRect.height) / 2;
+        const topBreathing = Math.min(96, Math.max(20, (availableHeight - rowRect.height) * 0.22));
+        const targetY = rowAbsTop - stickyOffset - topBreathing;
 
         window.scrollTo({
           top: Math.max(0, Math.round(targetY)),
