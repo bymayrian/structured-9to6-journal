@@ -70,7 +70,7 @@
     body {
       margin: 0;
       padding: 0;
-      overflow-x: hidden;
+      overflow-x: clip;
       background-color: var(--desk-bg);
       color: var(--ink-primary);
       font-family: "Quicksand", "Gowun Dodum", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -170,13 +170,30 @@
       box-shadow: 0.5px 1px 0 var(--btn-shadow);
     }
 
+    /* 顶部置顶便签吸顶容器（适配 iOS 刘海安全区，层级位于时间轴之上、顶部气泡之下） */
+    .pinned-sticky {
+      position: sticky;
+      top: max(6px, env(safe-area-inset-top));
+      z-index: 30;
+    }
+
     /* 顶部置顶便签盒：轻薄奶白便签 + 月度主题迷你胶带 */
     .pinned-memo {
       position: relative;
-      background-color: rgba(255, 253, 248, 0.88);
+      background-color: rgba(255, 253, 248, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px dashed #E8DAC7;
       border-radius: 20px;
       box-shadow: 1.5px 2px 0 rgba(232, 220, 204, 0.32);
+      transition: box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .pinned-sticky.is-stuck .pinned-memo {
+      background-color: rgba(255, 254, 251, 0.98);
+      box-shadow:
+        0 10px 26px -12px rgba(38, 38, 42, 0.14),
+        0 2px 10px -4px rgba(38, 38, 42, 0.06);
     }
 
     .memo-mini-tape {
@@ -832,8 +849,9 @@
       <div id="weekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
     </header>
 
-    <!-- 顶部置顶便签栏：今日唯一主线 + 单行防秒回心理暗示 -->
-    <section class="px-4 sm:px-5 pt-5 pb-3">
+    <!-- 顶部置顶便签栏（吸顶）：今日贯穿全天主线 + 今日小纸条 -->
+    <div id="pinnedSentinel" class="h-px w-full pointer-events-none" aria-hidden="true"></div>
+    <section id="pinnedSection" class="pinned-sticky px-4 sm:px-5 pt-4 pb-3">
       <div class="pinned-memo px-4 pt-4 pb-3.5">
         <div class="memo-mini-tape" aria-hidden="true"></div>
 
@@ -2067,6 +2085,20 @@
           if (pendingCloudPush) pushStateToCloud();
           else pullStateFromCloud(false);
         });
+
+        // 吸顶状态感知：滚离原位后平滑叠加轻灰浮起阴影
+        const sentinel = document.getElementById("pinnedSentinel");
+        const pinnedSection = document.getElementById("pinnedSection");
+        if (sentinel && pinnedSection && "IntersectionObserver" in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              const entry = entries[0];
+              pinnedSection.classList.toggle("is-stuck", !entry.isIntersecting);
+            },
+            { threshold: 0 }
+          );
+          io.observe(sentinel);
+        }
       }
 
       applyMonthlySkin();
