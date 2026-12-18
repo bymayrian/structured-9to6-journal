@@ -815,7 +815,7 @@
       position: absolute;
       right: 0;
       top: calc(100% + 8px);
-      width: 236px;
+      width: 248px;
       max-width: calc(100vw - 36px);
       background-color: #FFFEFB;
       border: 1px solid #E8DFD3;
@@ -832,7 +832,8 @@
     .skin-chip {
       display: flex;
       align-items: center;
-      gap: 7px;
+      justify-content: space-between;
+      gap: 6px;
       padding: 7px 9px;
       border-radius: 12px;
       border: 1px solid transparent;
@@ -2089,6 +2090,7 @@
       }
 
       const FEATURED_SKIN_MONTHS = [12, 5, 6, 8, 11, 10];
+      const SKIN_EMOJI_MAP = { 12: "🍓", 5: "🌼", 6: "🌿", 8: "☁️", 11: "🪻", 10: "☕" };
       const SKIN_FALLBACK_MAP = { 1: 8, 2: 12, 3: 6, 4: 12, 5: 5, 6: 6, 7: 12, 8: 8, 9: 10, 10: 10, 11: 11, 12: 12 };
 
       function getActiveSkinMonth() {
@@ -2149,10 +2151,14 @@
           const s = MONTHLY_SKINS[m - 1];
           if (!s) return "";
           const selected = s.month === activeMonth ? " is-selected" : "";
+          const emoji = SKIN_EMOJI_MAP[s.month] || "✨";
           return `
             <button type="button" class="skin-chip${selected}" data-skin-month="${s.month}">
-              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/5" style="background-color:${s.bar};"></span>
-              <span class="text-[12px] font-medium text-[#473E38] truncate">${s.name}</span>
+              <span class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[13px] leading-none shrink-0" aria-hidden="true">${emoji}</span>
+                <span class="text-[12px] font-medium text-[#473E38] truncate">${s.name}</span>
+              </span>
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-black/5" style="background-color:${s.bar};"></span>
             </button>
           `;
         }).join("");
@@ -2991,17 +2997,29 @@
         }
 
         skinGrid.addEventListener("click", (e) => {
+          e.stopPropagation();
           const chip = e.target.closest(".skin-chip");
           if (!chip) return;
           const m = Number(chip.dataset.skinMonth);
           if (m >= 1 && m <= 12) {
+            const wasAlreadyActive = getActiveSkinMonth() === m;
+            if (wasAlreadyActive) {
+              if (state.skinMonth !== m) {
+                state.skinMonth = m;
+                saveState({ immediate: true });
+                applyMonthlySkin();
+              }
+              closeSkinPopover();
+              return;
+            }
             state.skinMonth = m;
             saveState({ immediate: true });
             applyMonthlySkin();
           }
         });
 
-        autoSkinBtn.addEventListener("click", () => {
+        autoSkinBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
           state.skinMonth = null;
           saveState({ immediate: true });
           applyMonthlySkin();
