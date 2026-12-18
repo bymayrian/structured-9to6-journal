@@ -2329,6 +2329,27 @@
         renderTodos();
       }
 
+      function centerActiveSlot(smooth) {
+        const scheduleView = document.getElementById("scheduleView");
+        if (!scheduleView || scheduleView.classList.contains("hidden")) return;
+        const activeRow = document.querySelector(".timeline-row.is-now");
+        if (!activeRow) return;
+
+        const pinnedEl = document.getElementById("pinnedSection");
+        const stickyOffset = pinnedEl ? pinnedEl.getBoundingClientRect().height : 0;
+        const bottomDockOffset = 78;
+        const availableHeight = Math.max(160, window.innerHeight - stickyOffset - bottomDockOffset);
+
+        const rowRect = activeRow.getBoundingClientRect();
+        const rowAbsTop = window.scrollY + rowRect.top;
+        const targetY = rowAbsTop - stickyOffset - (availableHeight - rowRect.height) / 2;
+
+        window.scrollTo({
+          top: Math.max(0, Math.round(targetY)),
+          behavior: smooth ? "smooth" : "auto"
+        });
+      }
+
       function switchActiveTab(tabName) {
         const isTodo = tabName === "todo";
         const tabScheduleBtn = document.getElementById("tabScheduleBtn");
@@ -2337,6 +2358,8 @@
         const todoView = document.getElementById("todoView");
         if (!tabScheduleBtn || !tabTodoBtn || !scheduleView || !todoView) return;
 
+        const alreadyOnSchedule = !isTodo && !scheduleView.classList.contains("hidden");
+
         tabScheduleBtn.classList.toggle("is-active", !isTodo);
         tabScheduleBtn.setAttribute("aria-selected", String(!isTodo));
         tabTodoBtn.classList.toggle("is-active", isTodo);
@@ -2344,7 +2367,9 @@
         scheduleView.classList.toggle("hidden", isTodo);
         todoView.classList.toggle("hidden", !isTodo);
 
-        if (isTodo) {
+        if (alreadyOnSchedule) {
+          centerActiveSlot(true);
+        } else if (isTodo) {
           const input = document.getElementById("newTodoInput");
           if (input && window.innerWidth >= 640) input.focus();
         }
@@ -2611,11 +2636,23 @@
         }
 
         document.addEventListener("visibilitychange", () => {
-          if (document.hidden) flushPendingCloudPush();
-          else refreshLiveState();
+          if (document.hidden) {
+            flushPendingCloudPush();
+          } else {
+            refreshLiveState();
+            const activeTag = document.activeElement ? document.activeElement.tagName : "";
+            if (activeTag !== "INPUT") {
+              requestAnimationFrame(() => centerActiveSlot(true));
+            }
+          }
         });
         window.addEventListener("pagehide", flushPendingCloudPush);
-        window.addEventListener("pageshow", refreshLiveState);
+        window.addEventListener("pageshow", (e) => {
+          refreshLiveState();
+          if (e.persisted) {
+            requestAnimationFrame(() => centerActiveSlot(true));
+          }
+        });
         window.addEventListener("focus", refreshLiveState);
         window.addEventListener("online", () => {
           if (pendingCloudPush) pushStateToCloud();
@@ -2637,6 +2674,10 @@
         }
       }
 
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+
       applyMonthlySkin();
       renderWeekHeader();
       renderMantra();
@@ -2644,6 +2685,18 @@
       renderTodos();
       initEvents();
       pullStateFromCloud(true);
+
+      // 首次打开页面：待布局与字体就绪后，将「正在进行」模块精准居中于可视区
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => centerActiveSlot(false));
+      });
+      window.addEventListener(
+        "load",
+        () => {
+          setTimeout(() => centerActiveSlot(true), 80);
+        },
+        { once: true }
+      );
 
       // 主动清理历史上可能残留的旧版 Service Worker，避免手机端卡在旧缓存
       if ("serviceWorker" in navigator) {
