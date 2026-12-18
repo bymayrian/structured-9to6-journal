@@ -1018,9 +1018,8 @@
             </div>
           </div>
         </div>
-        <p class="text-[11.5px] tracking-wide mt-1.5 flex items-center gap-1.5 flex-wrap" style="color:var(--coral-sub-ink);">
-          <span>07:30 起 · 00:00 睡 · 每日低损耗手帐</span>
-          <span id="skinNameBadge" class="opacity-80"></span>
+        <p class="text-[11.5px] tracking-wide mt-1.5 flex items-center gap-2 flex-wrap" style="color:var(--coral-sub-ink);">
+          <span>07:30 起 · 00:00 睡</span>
           <span id="syncStatusBadge" class="hidden text-[10.5px] px-1.5 py-0.5 rounded-full bg-white/55 opacity-90"></span>
         </p>
       </div>
@@ -1756,10 +1755,6 @@
         root.setProperty("--now-bar-track", skin.nowRing);
         root.setProperty("--spine-elapsed", skin.bar);
 
-        const badge = document.getElementById("skinNameBadge");
-        if (badge) {
-          badge.textContent = `· ${skin.month}月 ${skin.name}`;
-        }
         renderSkinPicker();
       }
 
