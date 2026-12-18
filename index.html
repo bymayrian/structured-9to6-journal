@@ -786,7 +786,7 @@
       position: absolute;
       right: 0;
       top: calc(100% + 8px);
-      width: 282px;
+      width: 236px;
       max-width: calc(100vw - 36px);
       background-color: #FFFEFB;
       border: 1px solid #E8DFD3;
@@ -803,9 +803,8 @@
     .skin-chip {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 6px 8px;
+      gap: 7px;
+      padding: 7px 9px;
       border-radius: 12px;
       border: 1px solid transparent;
       background: transparent;
@@ -1247,7 +1246,7 @@
                 </svg>
               </button>
 
-              <!-- 设置与 12 套主题换肤面板 -->
+              <!-- 设置与精选 6 套主题换肤面板 -->
               <div id="skinPopover" class="skin-popover hidden no-print" role="dialog" aria-label="设置与主题换肤">
                 <div class="flex items-center justify-between mb-2.5 px-0.5">
                   <span class="text-[12px] font-semibold text-[#473E38]">主题换肤</span>
@@ -1255,7 +1254,7 @@
                     id="autoSkinBtn"
                     type="button"
                     class="auto-skin-pill"
-                  >跟随本月</button>
+                  >自动</button>
                 </div>
                 <div id="skinGrid" class="grid grid-cols-2 gap-1"></div>
                 <div class="mt-2.5 pt-2 border-t border-[#EFE7DC] flex items-center justify-between gap-2 px-0.5">
@@ -2045,11 +2044,15 @@
         scheduleCloudPush(immediate);
       }
 
+      const FEATURED_SKIN_MONTHS = [12, 5, 6, 8, 11, 10];
+      const SKIN_FALLBACK_MAP = { 1: 8, 2: 12, 3: 6, 4: 12, 5: 5, 6: 6, 7: 12, 8: 8, 9: 10, 10: 10, 11: 11, 12: 12 };
+
       function getActiveSkinMonth() {
-        if (typeof state.skinMonth === "number" && state.skinMonth >= 1 && state.skinMonth <= 12) {
-          return state.skinMonth;
-        }
-        return new Date().getMonth() + 1;
+        const raw =
+          typeof state.skinMonth === "number" && state.skinMonth >= 1 && state.skinMonth <= 12
+            ? state.skinMonth
+            : new Date().getMonth() + 1;
+        return SKIN_FALLBACK_MAP[raw] || 12;
       }
 
       function applyMonthlySkin() {
@@ -2098,15 +2101,14 @@
         if (autoBtn) {
           autoBtn.classList.toggle("is-active", state.skinMonth === null);
         }
-        grid.innerHTML = MONTHLY_SKINS.map((s) => {
+        grid.innerHTML = FEATURED_SKIN_MONTHS.map((m) => {
+          const s = MONTHLY_SKINS[m - 1];
+          if (!s) return "";
           const selected = s.month === activeMonth ? " is-selected" : "";
           return `
             <button type="button" class="skin-chip${selected}" data-skin-month="${s.month}">
-              <span class="flex items-center gap-1.5 min-w-0">
-                <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/5" style="background-color:${s.bar};"></span>
-                <span class="text-[11.5px] font-medium text-[#473E38] truncate">${s.name}</span>
-              </span>
-              <span class="text-[10.5px] tabular-nums text-[#9A8E84] shrink-0">${s.month}月</span>
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/5" style="background-color:${s.bar};"></span>
+              <span class="text-[12px] font-medium text-[#473E38] truncate">${s.name}</span>
             </button>
           `;
         }).join("");
