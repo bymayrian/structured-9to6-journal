@@ -444,6 +444,56 @@
       color: var(--now-pill-ink);
     }
 
+    .saved-tpl-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      padding: 4px 6px 4px 8px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #5D534B;
+      background-color: #F6F1EA;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .saved-tpl-chip:hover {
+      background-color: #EFE8DE;
+      color: #332C27;
+    }
+
+    .saved-tpl-chip.is-active {
+      background-color: var(--now-pill-bg);
+      border-color: var(--now-pill-border);
+      color: var(--now-pill-ink);
+      font-weight: 600;
+    }
+
+    .saved-tpl-del {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: inherit;
+      opacity: 0.45;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: opacity 0.14s ease, background-color 0.14s ease;
+    }
+
+    .saved-tpl-del:hover {
+      opacity: 1;
+      background-color: rgba(0, 0, 0, 0.06);
+    }
+
     /* AI 更新完成后的底部轻反馈浮条（位于悬浮 Dock 上方，不遮挡日程） */
     .ai-result-toast {
       position: fixed;
@@ -1476,6 +1526,12 @@
                     <button type="button" class="tpl-seg-btn is-active" data-template="weekday">💼 工作日</button>
                     <button type="button" class="tpl-seg-btn" data-template="weekend">🌿 周末</button>
                   </div>
+                  <div id="savedTemplatesList" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
+                  <button
+                    id="saveCurrentTemplateBtn"
+                    type="button"
+                    class="w-full mt-2 py-1.5 px-2 rounded-xl border border-dashed border-[#E2D6C8] text-[11.5px] font-medium text-[#7D6E62] hover:border-[var(--accent-focus)] hover:text-[#332C27] hover:bg-[#FAF6F0] transition-colors cursor-pointer"
+                  >+ 将当前日程存为模板</button>
                 </div>
 
                 <div class="mt-2.5 pt-2 border-t border-[#EFE7DC] space-y-1.5 px-0.5">
@@ -1672,8 +1728,52 @@
   <div id="aiResultToast" class="ai-result-toast hidden no-print" role="status" aria-live="polite">
     <span id="aiToastText" class="text-[12.5px] leading-snug text-[#332C27] flex-1 min-w-0"></span>
     <div class="flex items-center gap-1.5 shrink-0">
+      <button id="aiToastSaveTplBtn" type="button" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold bg-[#FAF5EE] text-[#6B5F56] hover:bg-[#F2EAE0] transition-colors cursor-pointer">存为模板</button>
       <button id="aiToastUndoBtn" type="button" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold bg-[#FAF5EE] text-[#6B5F56] hover:bg-[#F2EAE0] transition-colors cursor-pointer">撤回</button>
       <button id="aiToastEditBtn" type="button" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold hover:opacity-85 transition-opacity cursor-pointer" style="background-color:var(--now-pill-bg);color:var(--now-pill-ink);">继续改</button>
+    </div>
+  </div>
+
+  <!-- 保存为自定义模板模态弹窗 -->
+  <div id="saveTemplateModal" class="prompt-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="saveTemplateTitle">
+    <div class="prompt-modal-card" style="max-width:350px;">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 id="saveTemplateTitle" class="text-[15px] font-semibold text-[#332C27]">存为我的模板</h2>
+        <button
+          id="closeSaveTemplateBtn"
+          type="button"
+          aria-label="关闭弹窗"
+          class="w-7 h-7 -mr-1 rounded-full inline-flex items-center justify-center text-[#8A7E74] hover:bg-[#F5F1EC] hover:text-[#332C27] transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <input
+        id="saveTemplateNameInput"
+        type="text"
+        maxlength="16"
+        placeholder="给这套日程起个名字（如：健身日 / 冲刺日）"
+        class="slot-field-input"
+        autocomplete="off"
+      />
+      <p class="text-[11px] text-[#8A7E74] mt-2">会保存当前整套时间轴、作息时间与电量档位，可随时在「设置」里一键切换。</p>
+      <p id="saveTemplateError" class="hidden text-[11.5px] text-[#B8544C] mt-1.5"></p>
+      <div class="flex items-center justify-end gap-2 mt-4">
+        <button
+          id="cancelSaveTemplateBtn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-full text-[12px] font-medium text-[#6B5F56] hover:bg-[#F5F1EC] transition-colors cursor-pointer"
+        >取消</button>
+        <button
+          id="confirmSaveTemplateBtn"
+          type="button"
+          class="px-4 py-1.5 rounded-full text-[12px] font-semibold text-[#FFFEFB] hover:opacity-90 transition-opacity cursor-pointer"
+          style="background-color:var(--now-dot);"
+        >保存模板</button>
+      </div>
     </div>
   </div>
 
@@ -1707,7 +1807,7 @@
         id="aiCustomizeInput"
         maxlength="400"
         class="prompt-textarea"
-        style="min-height:132px;"
+        style="min-height:152px;"
         placeholder="可以直接按模板改数字，也可以随手写一句微调要求..."
       ></textarea>
 
@@ -1729,11 +1829,19 @@
       <p id="aiCustomizeError" class="hidden text-[11.5px] text-[#B8544C] mt-2"></p>
 
       <div class="flex items-center justify-between gap-2 mt-4">
-        <button
-          id="restoreTemplateBtn"
-          type="button"
-          class="text-[12px] font-medium text-[#8A7E74] hover:text-[#332C27] transition-colors cursor-pointer"
-        >恢复默认模板</button>
+        <div class="flex items-center gap-3">
+          <button
+            id="restoreTemplateBtn"
+            type="button"
+            class="text-[12px] font-medium text-[#8A7E74] hover:text-[#332C27] transition-colors cursor-pointer"
+          >恢复默认</button>
+          <button
+            id="aiModalSaveTplBtn"
+            type="button"
+            class="text-[12px] font-medium hover:opacity-80 transition-opacity cursor-pointer"
+            style="color:var(--now-pill-ink);"
+          >存为模板</button>
+        </div>
         <div class="flex items-center gap-2">
           <button
             id="cancelAiCustomizeBtn"
@@ -2377,8 +2485,41 @@
         };
       }
 
+      function sanitizeSavedTemplates(list) {
+        if (!Array.isArray(list)) return [];
+        const out = [];
+        for (let i = 0; i < Math.min(list.length, 12); i++) {
+          const item = list[i];
+          if (!item || typeof item !== "object") continue;
+          const name = typeof item.name === "string" ? item.name.trim().slice(0, 16) : "";
+          const slots = sanitizeSlotList(item.slots);
+          if (!name || !slots) continue;
+          out.push({
+            id: typeof item.id === "string" && /^[a-zA-Z0-9_-]{2,28}$/.test(item.id.trim()) ? item.id.trim() : `tpl_${i + 1}`,
+            name,
+            wakeTime: sanitizeTimeStr(item.wakeTime, "07:30"),
+            sleepTime: sanitizeTimeStr(item.sleepTime, "00:00"),
+            slots,
+            batteryModes: sanitizeBatteryModes(item.batteryModes),
+            createdAt: typeof item.createdAt === "number" && item.createdAt > 0 ? Math.floor(item.createdAt) : Date.now()
+          });
+        }
+        return out;
+      }
+
       function getActiveTemplateKey() {
-        return state && state.activeTemplate === "weekend" ? "weekend" : "weekday";
+        const raw = state && typeof state.activeTemplate === "string" ? state.activeTemplate : "weekday";
+        if (raw === "weekday" || raw === "weekend") return raw;
+        const found = (state && Array.isArray(state.savedTemplates) ? state.savedTemplates : []).find((t) => t.id === raw);
+        return found ? found.id : "weekday";
+      }
+
+      function getActiveTemplateName() {
+        const key = getActiveTemplateKey();
+        if (key === "weekday") return "工作日";
+        if (key === "weekend") return "周末";
+        const found = (state && Array.isArray(state.savedTemplates) ? state.savedTemplates : []).find((t) => t.id === key);
+        return found ? found.name : "工作日";
       }
 
       function getDefaultTemplateSlots(tplKey) {
@@ -2387,6 +2528,10 @@
 
       function getRawActiveSlots() {
         const key = getActiveTemplateKey();
+        if (key !== "weekday" && key !== "weekend") {
+          const saved = (state.savedTemplates || []).find((t) => t.id === key);
+          if (saved && Array.isArray(saved.slots) && saved.slots.length > 0) return saved.slots;
+        }
         const custom = state && state.templates && state.templates[key];
         return Array.isArray(custom) && custom.length > 0 ? custom : getDefaultTemplateSlots(key);
       }
@@ -2439,6 +2584,7 @@
           sleepTime: "00:00",
           activeTemplate: "weekday",
           templates: { weekday: null, weekend: null },
+          savedTemplates: [],
           batteryModes: null,
           battery: "full",
           eveningPlan: "",
@@ -2459,12 +2605,15 @@
         const notePrompt = typeof parsed.notePrompt === "string" ? parsed.notePrompt.trim().slice(0, 400) : "";
         const wakeTime = sanitizeTimeStr(parsed.wakeTime, "07:30");
         const sleepTime = sanitizeTimeStr(parsed.sleepTime, "00:00");
-        const activeTemplate = parsed.activeTemplate === "weekend" ? "weekend" : "weekday";
         const rawTpls = parsed.templates && typeof parsed.templates === "object" ? parsed.templates : {};
         const templates = {
           weekday: sanitizeSlotList(rawTpls.weekday),
           weekend: sanitizeSlotList(rawTpls.weekend)
         };
+        const savedTemplates = sanitizeSavedTemplates(parsed.savedTemplates);
+        const rawActive = typeof parsed.activeTemplate === "string" ? parsed.activeTemplate.trim() : "weekday";
+        const activeTemplate =
+          rawActive === "weekend" || savedTemplates.some((t) => t.id === rawActive) ? rawActive : "weekday";
         const batteryModes = sanitizeBatteryModes(parsed.batteryModes);
         const allTodos = sanitizeTodos(parsed.todos);
         const todayKey = getJournalDayKey();
@@ -2478,6 +2627,7 @@
             sleepTime,
             activeTemplate,
             templates,
+            savedTemplates,
             batteryModes,
             todos: allTodos.filter((t) => !t.done),
             skinMonth,
@@ -2497,6 +2647,7 @@
           sleepTime,
           activeTemplate,
           templates,
+          savedTemplates,
           batteryModes,
           battery: DEFAULT_BATTERY_MODES[parsed.battery] ? parsed.battery : "full",
           eveningPlan: typeof parsed.eveningPlan === "string" ? parsed.eveningPlan.slice(0, 120) : "",
@@ -3102,7 +3253,30 @@
         });
         const pill = document.getElementById("aiCustomizeTplPill");
         if (pill) {
-          pill.textContent = key === "weekend" ? "周末" : "工作日";
+          pill.textContent = getActiveTemplateName();
+        }
+        const savedWrap = document.getElementById("savedTemplatesList");
+        if (savedWrap) {
+          const list = Array.isArray(state.savedTemplates) ? state.savedTemplates : [];
+          if (list.length === 0) {
+            savedWrap.innerHTML = "";
+            savedWrap.classList.add("hidden");
+          } else {
+            savedWrap.classList.remove("hidden");
+            savedWrap.innerHTML = list
+              .map((t) => {
+                const active = t.id === key ? " is-active" : "";
+                return `
+                  <div class="saved-tpl-chip${active}" data-saved-tpl="${escapeHtml(t.id)}">
+                    <span class="truncate max-w-[120px]">⭐ ${escapeHtml(t.name)}</span>
+                    <button type="button" class="saved-tpl-del" data-del-saved-tpl="${escapeHtml(t.id)}" aria-label="删除模板「${escapeHtml(t.name)}」" title="删除">
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                  </div>
+                `;
+              })
+              .join("");
+          }
         }
       }
 
@@ -3423,7 +3597,7 @@
         const batteryModes = getActiveBatteryModes();
         const batteryCfg = batteryModes[state.battery] || batteryModes.full;
         const schedule = getActiveSchedule();
-        const tplName = getActiveTemplateKey() === "weekend" ? "周末" : "工作日";
+        const tplName = getActiveTemplateName();
 
         const lines = [
           `📅 ${dateStr} · ${tplName}手帐日程`,
@@ -3546,8 +3720,16 @@
 
         const aiResultToast = document.getElementById("aiResultToast");
         const aiToastText = document.getElementById("aiToastText");
+        const aiToastSaveTplBtn = document.getElementById("aiToastSaveTplBtn");
         const aiToastUndoBtn = document.getElementById("aiToastUndoBtn");
         const aiToastEditBtn = document.getElementById("aiToastEditBtn");
+        const aiModalSaveTplBtn = document.getElementById("aiModalSaveTplBtn");
+        const saveTemplateModal = document.getElementById("saveTemplateModal");
+        const saveTemplateNameInput = document.getElementById("saveTemplateNameInput");
+        const saveTemplateError = document.getElementById("saveTemplateError");
+        const closeSaveTemplateBtn = document.getElementById("closeSaveTemplateBtn");
+        const cancelSaveTemplateBtn = document.getElementById("cancelSaveTemplateBtn");
+        const confirmSaveTemplateBtn = document.getElementById("confirmSaveTemplateBtn");
         let aiToastTimer = null;
 
         function hideAiToast() {
@@ -3555,23 +3737,136 @@
           if (aiResultToast) aiResultToast.classList.add("hidden");
         }
 
-        function showAiToast(text, allowUndo) {
+        function showAiToast(text, allowUndo, allowSaveTpl) {
           if (!aiResultToast || !aiToastText) return;
           aiToastText.textContent = text;
           if (aiToastUndoBtn) aiToastUndoBtn.classList.toggle("hidden", !allowUndo);
+          if (aiToastSaveTplBtn) aiToastSaveTplBtn.classList.toggle("hidden", !allowSaveTpl);
           aiResultToast.classList.remove("hidden");
           clearTimeout(aiToastTimer);
-          aiToastTimer = setTimeout(hideAiToast, 8500);
+          aiToastTimer = setTimeout(hideAiToast, 9000);
         }
+
+        function closeSaveTemplateModal() {
+          if (saveTemplateModal) saveTemplateModal.classList.add("hidden");
+          if (saveTemplateError) saveTemplateError.classList.add("hidden");
+        }
+
+        function openSaveTemplateModal() {
+          if (!saveTemplateModal) return;
+          closePopover();
+          closeSkinPopover();
+          closePromptPopover();
+          closeSleepModal();
+          closeApiKeyModal();
+          closeAiCustomizeModal();
+          hideAiToast();
+          if (saveTemplateError) saveTemplateError.classList.add("hidden");
+          if (saveTemplateNameInput) {
+            saveTemplateNameInput.value = "";
+            saveTemplateModal.classList.remove("hidden");
+            saveTemplateNameInput.focus();
+          } else {
+            saveTemplateModal.classList.remove("hidden");
+          }
+        }
+
+        function commitSaveCurrentTemplate() {
+          if (!saveTemplateNameInput) return;
+          const name = saveTemplateNameInput.value.trim().slice(0, 16);
+          if (!name) {
+            if (saveTemplateError) {
+              saveTemplateError.textContent = "先给模板起个名字吧。";
+              saveTemplateError.classList.remove("hidden");
+            }
+            saveTemplateNameInput.focus();
+            return;
+          }
+          if (!Array.isArray(state.savedTemplates)) state.savedTemplates = [];
+          const snapshotSlots = cloneSlotList(getRawActiveSlots());
+          const snapshotBattery = state.batteryModes ? JSON.parse(JSON.stringify(state.batteryModes)) : null;
+
+          // 若同名模板已存在则直接覆盖更新；否则新建（最多 12 套）
+          const existingIdx = state.savedTemplates.findIndex((t) => t.name === name);
+          let targetId;
+          if (existingIdx >= 0) {
+            targetId = state.savedTemplates[existingIdx].id;
+            state.savedTemplates[existingIdx] = {
+              ...state.savedTemplates[existingIdx],
+              wakeTime: state.wakeTime || "07:30",
+              sleepTime: state.sleepTime || "00:00",
+              slots: snapshotSlots,
+              batteryModes: snapshotBattery
+            };
+          } else {
+            if (state.savedTemplates.length >= 12) {
+              if (saveTemplateError) {
+                saveTemplateError.textContent = "最多保存 12 套自定义模板，请先删掉不常用的。";
+                saveTemplateError.classList.remove("hidden");
+              }
+              return;
+            }
+            targetId = `tpl_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
+            state.savedTemplates.push({
+              id: targetId,
+              name,
+              wakeTime: state.wakeTime || "07:30",
+              sleepTime: state.sleepTime || "00:00",
+              slots: snapshotSlots,
+              batteryModes: snapshotBattery,
+              createdAt: Date.now()
+            });
+          }
+
+          state.activeTemplate = targetId;
+          syncScheduleWithSleepTimes(false);
+          updateTemplateSwitcherUI();
+          saveState({ immediate: true });
+          renderTimeline();
+          closeSaveTemplateModal();
+          showAiToast(`✓ 已存为模板「${name}」，可在设置里随时切换`, false, false);
+        }
+
+        if (closeSaveTemplateBtn) closeSaveTemplateBtn.addEventListener("click", closeSaveTemplateModal);
+        if (cancelSaveTemplateBtn) cancelSaveTemplateBtn.addEventListener("click", closeSaveTemplateModal);
+        if (confirmSaveTemplateBtn) confirmSaveTemplateBtn.addEventListener("click", commitSaveCurrentTemplate);
+        if (saveTemplateModal) {
+          saveTemplateModal.addEventListener("click", (e) => {
+            if (e.target === saveTemplateModal) closeSaveTemplateModal();
+          });
+        }
+        if (saveTemplateNameInput) {
+          saveTemplateNameInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.isComposing) {
+              e.preventDefault();
+              commitSaveCurrentTemplate();
+            }
+          });
+        }
+        if (aiToastSaveTplBtn) aiToastSaveTplBtn.addEventListener("click", openSaveTemplateModal);
+        if (aiModalSaveTplBtn) aiModalSaveTplBtn.addEventListener("click", openSaveTemplateModal);
 
         function performUndoAiCustomize() {
           if (!lastAiUndoSnapshot) return;
           const snap = lastAiUndoSnapshot;
           lastAiUndoSnapshot = null;
-          if (!state.templates || typeof state.templates !== "object") {
-            state.templates = { weekday: null, weekend: null };
+          if (snap.tplKey === "weekday" || snap.tplKey === "weekend") {
+            if (!state.templates || typeof state.templates !== "object") {
+              state.templates = { weekday: null, weekend: null };
+            }
+            state.templates[snap.tplKey] = snap.slots;
+          } else {
+            const idx = (state.savedTemplates || []).findIndex((t) => t.id === snap.tplKey);
+            if (idx >= 0 && snap.slots) {
+              state.savedTemplates[idx] = {
+                ...state.savedTemplates[idx],
+                slots: snap.slots,
+                batteryModes: snap.batteryModes,
+                wakeTime: snap.wakeTime,
+                sleepTime: snap.sleepTime
+              };
+            }
           }
-          state.templates[snap.tplKey] = snap.slots;
           state.batteryModes = snap.batteryModes;
           state.wakeTime = snap.wakeTime;
           state.sleepTime = snap.sleepTime;
@@ -3579,7 +3874,7 @@
           saveState({ immediate: true });
           renderTimeline();
           if (aiCustomizeFeedback) aiCustomizeFeedback.classList.add("hidden");
-          showAiToast("已撤回刚刚的 AI 日程修改", false);
+          showAiToast("已撤回刚刚的 AI 日程修改", false, false);
         }
 
         if (aiToastUndoBtn) aiToastUndoBtn.addEventListener("click", performUndoAiCustomize);
@@ -3614,9 +3909,13 @@
           }
 
           const tplKey = getActiveTemplateKey();
+          const isBuiltIn = tplKey === "weekday" || tplKey === "weekend";
+          const prevSlots = isBuiltIn
+            ? (state.templates && state.templates[tplKey] ? cloneSlotList(state.templates[tplKey]) : null)
+            : cloneSlotList(getRawActiveSlots());
           const prevSnapshot = {
             tplKey,
-            slots: state.templates && state.templates[tplKey] ? cloneSlotList(state.templates[tplKey]) : null,
+            slots: prevSlots,
             batteryModes: state.batteryModes ? JSON.parse(JSON.stringify(state.batteryModes)) : null,
             wakeTime: state.wakeTime,
             sleepTime: state.sleepTime
@@ -3634,6 +3933,7 @@
               body: JSON.stringify({
                 instruction,
                 templateKey: tplKey,
+                templateName: getActiveTemplateName(),
                 wakeTime: state.wakeTime,
                 sleepTime: state.sleepTime,
                 currentSlots: getRawActiveSlots(),
@@ -3651,15 +3951,29 @@
             }
 
             lastAiUndoSnapshot = prevSnapshot;
-            if (!state.templates || typeof state.templates !== "object") {
-              state.templates = { weekday: null, weekend: null };
-            }
-            state.templates[tplKey] = cleanSlots;
             if (data.batteryModes) {
               state.batteryModes = sanitizeBatteryModes(data.batteryModes);
             }
             if (data.wakeTime) state.wakeTime = sanitizeTimeStr(data.wakeTime, state.wakeTime);
             if (data.sleepTime) state.sleepTime = sanitizeTimeStr(data.sleepTime, state.sleepTime);
+
+            if (isBuiltIn) {
+              if (!state.templates || typeof state.templates !== "object") {
+                state.templates = { weekday: null, weekend: null };
+              }
+              state.templates[tplKey] = cleanSlots;
+            } else {
+              const idx = (state.savedTemplates || []).findIndex((t) => t.id === tplKey);
+              if (idx >= 0) {
+                state.savedTemplates[idx] = {
+                  ...state.savedTemplates[idx],
+                  wakeTime: state.wakeTime,
+                  sleepTime: state.sleepTime,
+                  slots: cleanSlots,
+                  batteryModes: state.batteryModes ? JSON.parse(JSON.stringify(state.batteryModes)) : null
+                };
+              }
+            }
 
             syncScheduleWithSleepTimes(false);
             saveState({ immediate: true });
@@ -3669,7 +3983,7 @@
             if (aiCustomizeSummaryText) aiCustomizeSummaryText.textContent = summaryMsg;
             if (aiCustomizeFeedback) aiCustomizeFeedback.classList.remove("hidden");
             closeAiCustomizeModal();
-            showAiToast(summaryMsg, true);
+            showAiToast(summaryMsg, true, true);
           } catch (err) {
             aiCustomizeError.textContent = err && err.name === "AbortError"
               ? "请求超时了，请稍后再试一次。"
@@ -3726,36 +4040,42 @@
           restoreTemplateBtn.addEventListener("click", () => {
             if (restoreTemplateBtn.dataset.armed !== "1") {
               restoreTemplateBtn.dataset.armed = "1";
-              restoreTemplateBtn.textContent = "再点一次确认恢复";
+              restoreTemplateBtn.textContent = "确认恢复？";
               restoreTemplateBtn.style.color = "#B8544C";
               clearTimeout(restoreArmedTimer);
               restoreArmedTimer = setTimeout(() => {
                 restoreTemplateBtn.dataset.armed = "";
-                restoreTemplateBtn.textContent = "恢复默认模板";
+                restoreTemplateBtn.textContent = "恢复默认";
                 restoreTemplateBtn.style.color = "";
               }, 2600);
               return;
             }
             clearTimeout(restoreArmedTimer);
             restoreTemplateBtn.dataset.armed = "";
-            restoreTemplateBtn.textContent = "恢复默认模板";
+            restoreTemplateBtn.textContent = "恢复默认";
             restoreTemplateBtn.style.color = "";
             const key = getActiveTemplateKey();
             if (!state.templates || typeof state.templates !== "object") {
               state.templates = { weekday: null, weekend: null };
             }
-            state.templates[key] = null;
-            if (key === "weekday") {
+            if (key === "weekday" || key === "weekend") {
+              state.templates[key] = null;
+            } else {
+              state.activeTemplate = "weekday";
+              state.templates.weekday = null;
+            }
+            if (state.activeTemplate === "weekday") {
               state.batteryModes = null;
               state.wakeTime = "07:30";
               state.sleepTime = "00:00";
             }
             lastAiUndoSnapshot = null;
             syncScheduleWithSleepTimes(false);
+            updateTemplateSwitcherUI();
             saveState({ immediate: true });
             renderTimeline();
             closeAiCustomizeModal();
-            showAiToast("已恢复默认日程模板", false);
+            showAiToast("已恢复默认日程模板", false, false);
           });
         }
 
@@ -4181,6 +4501,47 @@
           });
         }
 
+        const savedTemplatesList = document.getElementById("savedTemplatesList");
+        if (savedTemplatesList) {
+          savedTemplatesList.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const delBtn = e.target.closest("[data-del-saved-tpl]");
+            if (delBtn) {
+              const delId = delBtn.dataset.delSavedTpl;
+              state.savedTemplates = (state.savedTemplates || []).filter((t) => t.id !== delId);
+              if (state.activeTemplate === delId) {
+                state.activeTemplate = "weekday";
+              }
+              syncScheduleWithSleepTimes(false);
+              updateTemplateSwitcherUI();
+              saveState({ immediate: true });
+              renderTimeline();
+              return;
+            }
+            const chip = e.target.closest("[data-saved-tpl]");
+            if (!chip) return;
+            const targetId = chip.dataset.savedTpl;
+            const found = (state.savedTemplates || []).find((t) => t.id === targetId);
+            if (!found) return;
+            state.activeTemplate = found.id;
+            if (found.wakeTime) state.wakeTime = found.wakeTime;
+            if (found.sleepTime) state.sleepTime = found.sleepTime;
+            if (found.batteryModes) state.batteryModes = JSON.parse(JSON.stringify(found.batteryModes));
+            syncScheduleWithSleepTimes(false);
+            updateTemplateSwitcherUI();
+            saveState({ immediate: true });
+            renderTimeline();
+          });
+        }
+
+        const saveCurrentTemplateBtn = document.getElementById("saveCurrentTemplateBtn");
+        if (saveCurrentTemplateBtn) {
+          saveCurrentTemplateBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openSaveTemplateModal();
+          });
+        }
+
         const openAiCustomizeBtn = document.getElementById("openAiCustomizeBtn");
         if (openAiCustomizeBtn) {
           openAiCustomizeBtn.addEventListener("click", (e) => {
@@ -4213,6 +4574,7 @@
           const keptSleep = state.sleepTime || "00:00";
           const keptTpl = state.activeTemplate || "weekday";
           const keptTemplates = state.templates || { weekday: null, weekend: null };
+          const keptSavedTemplates = state.savedTemplates || [];
           const keptBatteryModes = state.batteryModes || null;
           state = getDefaultState();
           state.skinMonth = keptSkin;
@@ -4222,6 +4584,7 @@
           state.sleepTime = keptSleep;
           state.activeTemplate = keptTpl;
           state.templates = keptTemplates;
+          state.savedTemplates = keptSavedTemplates;
           state.batteryModes = keptBatteryModes;
           syncScheduleWithSleepTimes(false);
           updateTemplateSwitcherUI();
@@ -4350,6 +4713,7 @@
             closeSleepModal();
             closeAiCustomizeModal();
             closeApiKeyModal();
+            closeSaveTemplateModal();
           }
         });
 
