@@ -438,10 +438,109 @@
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .ai-chip-btn:hover {
+    .ai-chip-btn:hover,
+    .ai-chip-btn.is-active {
       background-color: var(--now-pill-bg);
       border-color: var(--now-pill-border);
       color: var(--now-pill-ink);
+    }
+
+    .ai-chip-btn.is-active {
+      font-weight: 600;
+    }
+
+    /* AI 定制弹窗分块基础模块 */
+    .ai-modal-card {
+      max-width: 440px;
+      max-height: min(88dvh, 700px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 18px 20px 16px;
+    }
+
+    .ai-modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 2px;
+    }
+
+    .ai-mod-block {
+      background-color: #FAF8F5;
+      border: 1px solid rgba(234, 226, 215, 0.72);
+      border-radius: 16px;
+      padding: 11px 13px;
+    }
+
+    .ai-mod-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #6B5F56;
+      letter-spacing: 0.01em;
+    }
+
+    .ai-time-input {
+      width: 100%;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: 11px;
+      border: 1px solid #EAE2D7;
+      background-color: #FFFFFF;
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .ai-time-input:focus {
+      border-color: var(--accent-focus);
+    }
+
+    .ai-toggle-pill {
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #84786F;
+      background-color: #FFFFFF;
+      border: 1px solid #E8DFD3;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ai-toggle-pill.is-active {
+      background-color: var(--now-pill-bg);
+      border-color: var(--now-pill-border);
+      color: var(--now-pill-ink);
+      font-weight: 600;
+    }
+
+    .ai-pref-pill {
+      padding: 5px 10px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #6B5F56;
+      background-color: #FFFFFF;
+      border: 1px solid #EAE2D7;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ai-pref-pill:hover {
+      border-color: #D9CCBD;
+      color: #332C27;
+    }
+
+    .ai-pref-pill.is-active {
+      background-color: var(--now-pill-bg);
+      border-color: var(--now-pill-border);
+      color: var(--now-pill-ink);
+      font-weight: 600;
     }
 
     .saved-tpl-chip {
@@ -1777,10 +1876,10 @@
     </div>
   </div>
 
-  <!-- AI 一句话定制日程模态弹窗 -->
+  <!-- AI 分块定制日程模态弹窗 -->
   <div id="aiCustomizeModal" class="prompt-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="aiCustomizeTitle">
-    <div class="prompt-modal-card" style="max-width:430px;">
-      <div class="flex items-center justify-between gap-2 mb-3">
+    <div class="prompt-modal-card ai-modal-card">
+      <div class="flex items-center justify-between gap-2 pb-2.5 shrink-0">
         <div class="flex items-center gap-2">
           <h2 id="aiCustomizeTitle" class="text-[15px] font-semibold text-[#332C27]">AI 定制日程</h2>
           <span id="aiCustomizeTplPill" class="text-[11px] font-medium px-2 py-0.5 rounded-full" style="background-color:var(--now-pill-bg);color:var(--now-pill-ink);">工作日</span>
@@ -1798,37 +1897,91 @@
         </button>
       </div>
 
-      <div class="flex items-center justify-between gap-2 mb-1.5">
-        <span class="text-[11.5px] font-medium text-[#756A61]">改好下方模板里的数字或诉求，直接让 AI 重排</span>
-        <button id="clearAiInputBtn" type="button" class="text-[11px] font-medium text-[#9A8E84] hover:text-[#473E38] transition-colors cursor-pointer">清空</button>
-      </div>
-
-      <textarea
-        id="aiCustomizeInput"
-        maxlength="400"
-        class="prompt-textarea"
-        style="min-height:152px;"
-        placeholder="可以直接按模板改数字，也可以随手写一句微调要求..."
-      ></textarea>
-
-      <div class="mt-2.5">
-        <span class="block text-[11px] font-medium text-[#8A7E74] mb-1.5">快捷套用场景模板</span>
-        <div id="aiSuggestionRow" class="flex flex-wrap gap-1.5">
-          <button type="button" class="ai-chip-btn" data-ai-tpl="standard">💼 朝九晚六模板</button>
-          <button type="button" class="ai-chip-btn" data-ai-tpl="tenToSeven">🕙 朝十晚七 + 运动</button>
-          <button type="button" class="ai-chip-btn" data-ai-tpl="sprint">📚 下班备考 / 冲刺</button>
-          <button type="button" class="ai-chip-btn" data-ai-tpl="wfh">🌿 居家 / 自由办公</button>
+      <div class="ai-modal-body space-y-2.5">
+        <!-- 快捷场景预设 -->
+        <div>
+          <span class="block text-[11px] font-medium text-[#8A7E74] mb-1.5">快捷套用场景</span>
+          <div id="aiSuggestionRow" class="flex flex-wrap gap-1.5">
+            <button type="button" class="ai-chip-btn" data-ai-tpl="standard">💼 朝九晚六</button>
+            <button type="button" class="ai-chip-btn" data-ai-tpl="tenToSeven">🕙 朝十晚七</button>
+            <button type="button" class="ai-chip-btn" data-ai-tpl="sprint">📚 下班冲刺</button>
+            <button type="button" class="ai-chip-btn" data-ai-tpl="wfh">🌿 居家办公</button>
+            <button type="button" class="ai-chip-btn" data-ai-tpl="weekend">☕ 周末松弛</button>
+          </div>
         </div>
+
+        <!-- 模块 1：作息时间 -->
+        <section class="ai-mod-block" aria-label="作息时间">
+          <div class="flex items-center justify-between mb-2">
+            <span class="ai-mod-title">作息时间</span>
+            <span class="text-[11px] text-[#9A8E84]">同步更新顶部作息</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="block min-w-0">
+              <span class="block text-[11px] text-[#8A7E74] mb-1">起床</span>
+              <input id="aiWakeInput" type="time" value="07:30" class="ai-time-input" />
+            </label>
+            <label class="block min-w-0">
+              <span class="block text-[11px] text-[#8A7E74] mb-1">睡觉</span>
+              <input id="aiSleepInput" type="time" value="00:00" class="ai-time-input" />
+            </label>
+          </div>
+        </section>
+
+        <!-- 模块 2：白天工作与午休 -->
+        <section class="ai-mod-block" aria-label="白天工作与午休">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="ai-mod-title">工作与午休</span>
+            <button id="aiFreeDayToggle" type="button" aria-pressed="false" class="ai-toggle-pill">无固定班</button>
+          </div>
+          <div id="aiWorkFields" class="space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[11.5px] text-[#8A7E74] w-8 shrink-0">上班</span>
+              <input id="aiWorkStartInput" type="time" value="09:00" aria-label="上班开始时间" class="ai-time-input flex-1" />
+              <span class="text-[12px] text-[#B4A79C] shrink-0">–</span>
+              <input id="aiWorkEndInput" type="time" value="18:00" aria-label="下班时间" class="ai-time-input flex-1" />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11.5px] text-[#8A7E74] w-8 shrink-0">午休</span>
+              <input id="aiLunchStartInput" type="time" value="11:30" aria-label="午休开始时间" class="ai-time-input flex-1" />
+              <span class="text-[12px] text-[#B4A79C] shrink-0">–</span>
+              <input id="aiLunchEndInput" type="time" value="13:00" aria-label="午休结束时间" class="ai-time-input flex-1" />
+            </div>
+          </div>
+          <p id="aiFreeDayHint" class="hidden text-[11.5px] text-[#8A7E74] leading-relaxed">自由安排白天节奏，不强制排入固定上下班与午休时段。</p>
+        </section>
+
+        <!-- 模块 3：晚间偏好与补充 -->
+        <section class="ai-mod-block" aria-label="晚间与重点偏好">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="ai-mod-title">重点与晚间偏好</span>
+            <button id="clearAiInputBtn" type="button" class="text-[11px] font-medium text-[#9A8E84] hover:text-[#473E38] transition-colors cursor-pointer">清空补充</button>
+          </div>
+          <div id="aiPrefRow" class="flex flex-wrap gap-1.5 mb-2.5">
+            <button type="button" class="ai-pref-pill is-active" data-pref="battery" aria-pressed="true">⚡ 进门三档电量</button>
+            <button type="button" class="ai-pref-pill is-active" data-pref="offscreen" aria-pressed="true">🌙 睡前离屏拐点</button>
+            <button type="button" class="ai-pref-pill" data-pref="workout" aria-pressed="false">🏃 晚间加运动</button>
+            <button type="button" class="ai-pref-pill" data-pref="study" aria-pressed="false">📖 晚间深度学习</button>
+            <button type="button" class="ai-pref-pill" data-pref="relaxed" aria-pressed="false">☕ 节奏更松弛</button>
+          </div>
+          <textarea
+            id="aiCustomizeInput"
+            maxlength="240"
+            class="prompt-textarea"
+            style="min-height:60px;max-height:110px;background-color:#FFFFFF;font-size:13px;padding:8px 10px;"
+            placeholder="补充诉求（选填，如：周三晚 8 点瑜伽 / 疲惫模式改成听播客）"
+          ></textarea>
+        </section>
+
+        <div id="aiCustomizeFeedback" class="hidden px-3 py-2.5 rounded-2xl text-[12px] leading-relaxed flex items-start justify-between gap-2" style="background-color:var(--now-pill-bg);color:var(--coral-ink);">
+          <span id="aiCustomizeSummaryText" class="flex-1 min-w-0"></span>
+          <button id="undoAiCustomizeBtn" type="button" class="shrink-0 font-semibold underline underline-offset-2 opacity-85 hover:opacity-100 cursor-pointer">撤回</button>
+        </div>
+
+        <p id="aiCustomizeError" class="hidden text-[11.5px] text-[#B8544C] px-1"></p>
       </div>
 
-      <div id="aiCustomizeFeedback" class="hidden mt-3 px-3 py-2.5 rounded-2xl text-[12px] leading-relaxed flex items-start justify-between gap-2" style="background-color:var(--now-pill-bg);color:var(--coral-ink);">
-        <span id="aiCustomizeSummaryText" class="flex-1 min-w-0"></span>
-        <button id="undoAiCustomizeBtn" type="button" class="shrink-0 font-semibold underline underline-offset-2 opacity-85 hover:opacity-100 cursor-pointer">撤回</button>
-      </div>
-
-      <p id="aiCustomizeError" class="hidden text-[11.5px] text-[#B8544C] mt-2"></p>
-
-      <div class="flex items-center justify-between gap-2 mt-4">
+      <div class="flex items-center justify-between gap-2 pt-3 mt-1 shrink-0 border-t border-[#F2EBE2]">
         <div class="flex items-center gap-3">
           <button
             id="restoreTemplateBtn"
@@ -3635,11 +3788,21 @@
           generateAiNote();
         });
 
-        // ========= AI 一句话定制日程 & API Key 设置 =========
+        // ========= AI 分块定制日程 & API Key 设置 =========
         const aiCustomizeModal = document.getElementById("aiCustomizeModal");
         const aiCustomizeInput = document.getElementById("aiCustomizeInput");
         const clearAiInputBtn = document.getElementById("clearAiInputBtn");
         const aiSuggestionRow = document.getElementById("aiSuggestionRow");
+        const aiWakeInput = document.getElementById("aiWakeInput");
+        const aiSleepInput = document.getElementById("aiSleepInput");
+        const aiFreeDayToggle = document.getElementById("aiFreeDayToggle");
+        const aiWorkFields = document.getElementById("aiWorkFields");
+        const aiFreeDayHint = document.getElementById("aiFreeDayHint");
+        const aiWorkStartInput = document.getElementById("aiWorkStartInput");
+        const aiWorkEndInput = document.getElementById("aiWorkEndInput");
+        const aiLunchStartInput = document.getElementById("aiLunchStartInput");
+        const aiLunchEndInput = document.getElementById("aiLunchEndInput");
+        const aiPrefRow = document.getElementById("aiPrefRow");
         const aiCustomizeFeedback = document.getElementById("aiCustomizeFeedback");
         const aiCustomizeSummaryText = document.getElementById("aiCustomizeSummaryText");
         const undoAiCustomizeBtn = document.getElementById("undoAiCustomizeBtn");
@@ -3651,50 +3814,149 @@
 
         let lastAiUndoSnapshot = null;
         let isCustomizingSchedule = false;
+        let aiFormInitializedTpl = null;
 
-        function buildAiPromptTemplate(presetKey) {
-          const wake = state.wakeTime || "07:30";
-          const sleep = state.sleepTime || "00:00";
-          const isWeekend = getActiveTemplateKey() === "weekend";
+        const AI_PREF_DESCRIPTIONS = {
+          battery: "保留进门换挡的三档电量切换（满电/疲惫/保底）",
+          offscreen: "保留睡前约 40 分钟的离屏拐点",
+          workout: "晚间安排约 45 分钟运动时段",
+          study: "晚间安排约 1.5–2 小时深度学习或备考专注块",
+          relaxed: "整体节奏更松弛，合并碎时段为大块安排"
+        };
 
-          if (presetKey === "tenToSeven") {
-            return [
-              `【我的作息】起床 08:30 ｜ 睡觉 ${sleep}`,
-              "【工作时间】上班 10:00–19:00 ｜ 午休 12:00–13:30",
-              "【晚间安排】20:00 运动 45 分钟，21:00 后留 1 小时个人专注",
-              "【偏好】保留进门换挡三档电量和睡前离屏拐点"
-            ].join("\n");
+        const AI_SCENARIO_PRESETS = {
+          standard: {
+            wake: "07:30",
+            sleep: "00:00",
+            freeDay: false,
+            workStart: "09:00",
+            workEnd: "18:00",
+            lunchStart: "11:30",
+            lunchEnd: "13:00",
+            prefs: ["battery", "offscreen"],
+            extra: ""
+          },
+          tenToSeven: {
+            wake: "08:30",
+            sleep: "00:30",
+            freeDay: false,
+            workStart: "10:00",
+            workEnd: "19:00",
+            lunchStart: "12:00",
+            lunchEnd: "13:30",
+            prefs: ["battery", "offscreen", "workout"],
+            extra: ""
+          },
+          sprint: {
+            wake: "07:30",
+            sleep: "23:30",
+            freeDay: false,
+            workStart: "09:00",
+            workEnd: "18:00",
+            lunchStart: "11:30",
+            lunchEnd: "13:00",
+            prefs: ["battery", "offscreen", "study"],
+            extra: "下班后保留 19:30–21:30 备考/面试深度学习块"
+          },
+          wfh: {
+            wake: "08:30",
+            sleep: "00:00",
+            freeDay: false,
+            workStart: "09:30",
+            workEnd: "18:00",
+            lunchStart: "12:00",
+            lunchEnd: "14:00",
+            prefs: ["offscreen", "relaxed"],
+            extra: "居家办公节奏，上午深度创作，18:00 后彻底下班不碰工作"
+          },
+          weekend: {
+            wake: "09:00",
+            sleep: "00:30",
+            freeDay: true,
+            workStart: "09:00",
+            workEnd: "18:00",
+            lunchStart: "12:00",
+            lunchEnd: "13:30",
+            prefs: ["offscreen", "relaxed"],
+            extra: "上午个人充电，下午出门散步或咖啡馆，晚间慢生活"
           }
-          if (presetKey === "sprint") {
-            return [
-              `【我的作息】起床 ${wake} ｜ 睡觉 23:30`,
-              "【工作时间】上班 09:00–18:00 ｜ 午休 11:30–13:00",
-              "【重点诉求】下班后 19:30–21:30 设为 2 小时备考/面试深度学习块",
-              "【偏好】进门换挡保留三档电量，22:50 准时离屏不熬夜"
-            ].join("\n");
+        };
+
+        function setAiFreeDayState(isFree) {
+          if (!aiFreeDayToggle) return;
+          const active = Boolean(isFree);
+          aiFreeDayToggle.classList.toggle("is-active", active);
+          aiFreeDayToggle.setAttribute("aria-pressed", String(active));
+          if (aiWorkFields) aiWorkFields.classList.toggle("hidden", active);
+          if (aiFreeDayHint) aiFreeDayHint.classList.toggle("hidden", !active);
+        }
+
+        function setAiSelectedPrefs(prefKeys) {
+          if (!aiPrefRow) return;
+          const set = new Set(prefKeys || []);
+          aiPrefRow.querySelectorAll("[data-pref]").forEach((btn) => {
+            const on = set.has(btn.dataset.pref);
+            btn.classList.toggle("is-active", on);
+            btn.setAttribute("aria-pressed", String(on));
+          });
+        }
+
+        function setActiveScenarioChip(presetKey) {
+          if (!aiSuggestionRow) return;
+          aiSuggestionRow.querySelectorAll("[data-ai-tpl]").forEach((btn) => {
+            btn.classList.toggle("is-active", Boolean(presetKey && btn.dataset.aiTpl === presetKey));
+          });
+        }
+
+        function applyAiScenarioPreset(presetKey, useCurrentWakeSleep) {
+          const preset = AI_SCENARIO_PRESETS[presetKey] || AI_SCENARIO_PRESETS.standard;
+          if (aiWakeInput) aiWakeInput.value = useCurrentWakeSleep ? (state.wakeTime || preset.wake) : preset.wake;
+          if (aiSleepInput) aiSleepInput.value = useCurrentWakeSleep ? (state.sleepTime || preset.sleep) : preset.sleep;
+          setAiFreeDayState(preset.freeDay);
+          if (aiWorkStartInput) aiWorkStartInput.value = preset.workStart;
+          if (aiWorkEndInput) aiWorkEndInput.value = preset.workEnd;
+          if (aiLunchStartInput) aiLunchStartInput.value = preset.lunchStart;
+          if (aiLunchEndInput) aiLunchEndInput.value = preset.lunchEnd;
+          setAiSelectedPrefs(preset.prefs);
+          if (aiCustomizeInput) aiCustomizeInput.value = preset.extra || "";
+          setActiveScenarioChip(presetKey);
+        }
+
+        function buildStructuredAiInstruction() {
+          const wake = sanitizeTimeStr(aiWakeInput ? aiWakeInput.value : "", state.wakeTime || "07:30");
+          const sleep = sanitizeTimeStr(aiSleepInput ? aiSleepInput.value : "", state.sleepTime || "00:00");
+          const isFreeDay = Boolean(aiFreeDayToggle && aiFreeDayToggle.classList.contains("is-active"));
+          const workStart = sanitizeTimeStr(aiWorkStartInput ? aiWorkStartInput.value : "", "09:00");
+          const workEnd = sanitizeTimeStr(aiWorkEndInput ? aiWorkEndInput.value : "", "18:00");
+          const lunchStart = sanitizeTimeStr(aiLunchStartInput ? aiLunchStartInput.value : "", "11:30");
+          const lunchEnd = sanitizeTimeStr(aiLunchEndInput ? aiLunchEndInput.value : "", "13:00");
+
+          const selectedPrefs = [];
+          if (aiPrefRow) {
+            aiPrefRow.querySelectorAll("[data-pref].is-active").forEach((btn) => {
+              const desc = AI_PREF_DESCRIPTIONS[btn.dataset.pref];
+              if (desc) selectedPrefs.push(desc);
+            });
           }
-          if (presetKey === "wfh") {
-            return [
-              `【我的作息】起床 08:30 ｜ 睡觉 ${sleep}`,
-              "【专注时段】上午 09:30–12:00 深度创作 ｜ 下午 14:30–17:30 轻协作与推进",
-              "【午间与晚间】12:00–14:30 慢午饭+午休散步；18:00 后彻底下班不碰工作",
-              "【偏好】节奏松弛大块，减少碎时段，保留睡前离屏拐点"
-            ].join("\n");
+
+          const extra = aiCustomizeInput ? aiCustomizeInput.value.trim().slice(0, 220) : "";
+          const parts = [
+            `作息：起床 ${wake}，睡觉 ${sleep}。`,
+            isFreeDay
+              ? "白天节奏：无固定上下班（自由安排白天与充电时段）。"
+              : `工作时间：上班 ${workStart}–${workEnd}，午休 ${lunchStart}–${lunchEnd}。`
+          ];
+          if (selectedPrefs.length > 0) {
+            parts.push(`重点偏好：${selectedPrefs.join("；")}。`);
           }
-          if (isWeekend && presetKey !== "standard") {
-            return [
-              `【我的作息】起床 09:00 ｜ 睡觉 ${sleep}`,
-              "【白天安排】上午 2 小时个人充电（看书/整理），下午出门散步或咖啡馆",
-              "【晚间节奏】18:00 后慢生活、追剧护肤，睡前 40 分钟离屏",
-              "【偏好】松弛不赶时间，保留 3 个重点高亮块即可"
-            ].join("\n");
+          if (extra) {
+            parts.push(`补充诉求：${extra}`);
           }
-          return [
-            `【我的作息】起床 ${wake} ｜ 睡觉 ${sleep}`,
-            "【工作时间】上班 09:00–18:00 ｜ 午休 11:30–13:00",
-            "【重点诉求】保留上午深度块、下班三档电量、晚间纯净窗口与睡前离屏",
-            "【补充调整】在这里写你想加减的事项（如：晚上加 40 分钟运动）"
-          ].join("\n");
+          return {
+            wake,
+            sleep,
+            instruction: parts.join("\n").slice(0, 400)
+          };
         }
 
         function closeAiCustomizeModal() {
@@ -3711,11 +3973,12 @@
           closeApiKeyModal();
           updateTemplateSwitcherUI();
           if (aiCustomizeError) aiCustomizeError.classList.add("hidden");
-          if (aiCustomizeInput && !aiCustomizeInput.value.trim()) {
-            aiCustomizeInput.value = buildAiPromptTemplate("auto");
+          const curTpl = getActiveTemplateKey();
+          if (aiFormInitializedTpl !== curTpl) {
+            applyAiScenarioPreset(curTpl === "weekend" ? "weekend" : "standard", true);
+            aiFormInitializedTpl = curTpl;
           }
           aiCustomizeModal.classList.remove("hidden");
-          if (aiCustomizeInput) aiCustomizeInput.focus();
         }
 
         const aiResultToast = document.getElementById("aiResultToast");
@@ -3886,14 +4149,9 @@
         }
 
         async function runAiScheduleCustomize() {
-          if (isCustomizingSchedule || !aiCustomizeInput) return;
-          const instruction = aiCustomizeInput.value.trim().slice(0, 400);
-          if (!instruction) {
-            aiCustomizeError.textContent = "先写一句你想怎么调整日程吧。";
-            aiCustomizeError.classList.remove("hidden");
-            aiCustomizeInput.focus();
-            return;
-          }
+          if (isCustomizingSchedule) return;
+          const built = buildStructuredAiInstruction();
+          const instruction = built.instruction;
           if (!CLOUD_SYNC_ENABLED) {
             aiCustomizeError.textContent = "请在已发布的线上网页（journal-9to6.pages.dev）中使用 AI 定制。";
             aiCustomizeError.classList.remove("hidden");
@@ -3934,8 +4192,8 @@
                 instruction,
                 templateKey: tplKey,
                 templateName: getActiveTemplateName(),
-                wakeTime: state.wakeTime,
-                sleepTime: state.sleepTime,
+                wakeTime: built.wake,
+                sleepTime: built.sleep,
                 currentSlots: getRawActiveSlots(),
                 batteryModes: getActiveBatteryModes()
               })
@@ -3954,8 +4212,8 @@
             if (data.batteryModes) {
               state.batteryModes = sanitizeBatteryModes(data.batteryModes);
             }
-            if (data.wakeTime) state.wakeTime = sanitizeTimeStr(data.wakeTime, state.wakeTime);
-            if (data.sleepTime) state.sleepTime = sanitizeTimeStr(data.sleepTime, state.sleepTime);
+            state.wakeTime = sanitizeTimeStr(data.wakeTime || built.wake, built.wake);
+            state.sleepTime = sanitizeTimeStr(data.sleepTime || built.sleep, built.sleep);
 
             if (isBuiltIn) {
               if (!state.templates || typeof state.templates !== "object") {
@@ -4026,11 +4284,30 @@
         if (aiSuggestionRow) {
           aiSuggestionRow.addEventListener("click", (e) => {
             const chip = e.target.closest("[data-ai-tpl]");
-            if (!chip || !aiCustomizeInput) return;
-            aiCustomizeInput.value = buildAiPromptTemplate(chip.dataset.aiTpl);
-            aiCustomizeInput.focus();
+            if (!chip) return;
+            applyAiScenarioPreset(chip.dataset.aiTpl, false);
           });
         }
+        if (aiFreeDayToggle) {
+          aiFreeDayToggle.addEventListener("click", () => {
+            const next = !aiFreeDayToggle.classList.contains("is-active");
+            setAiFreeDayState(next);
+            setActiveScenarioChip(null);
+          });
+        }
+        if (aiPrefRow) {
+          aiPrefRow.addEventListener("click", (e) => {
+            const pill = e.target.closest("[data-pref]");
+            if (!pill) return;
+            const next = !pill.classList.contains("is-active");
+            pill.classList.toggle("is-active", next);
+            pill.setAttribute("aria-pressed", String(next));
+            setActiveScenarioChip(null);
+          });
+        }
+        [aiWakeInput, aiSleepInput, aiWorkStartInput, aiWorkEndInput, aiLunchStartInput, aiLunchEndInput, aiCustomizeInput].forEach((el) => {
+          if (el) el.addEventListener("input", () => setActiveScenarioChip(null));
+        });
         if (undoAiCustomizeBtn) {
           undoAiCustomizeBtn.addEventListener("click", performUndoAiCustomize);
         }
