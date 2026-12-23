@@ -444,6 +444,43 @@
       color: var(--now-pill-ink);
     }
 
+    /* AI 更新完成后的底部轻反馈浮条（位于悬浮 Dock 上方，不遮挡日程） */
+    .ai-result-toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(74px, calc(env(safe-area-inset-bottom) + 68px));
+      transform: translateX(-50%);
+      z-index: 48;
+      width: calc(100vw - 28px);
+      max-width: 440px;
+      background-color: #FFFFFF;
+      border-radius: 18px;
+      padding: 11px 14px;
+      box-shadow:
+        0 14px 36px -10px rgba(32, 28, 24, 0.2),
+        0 2px 8px -2px rgba(32, 28, 24, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: toastSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ai-result-toast.hidden {
+      display: none;
+    }
+
+    @keyframes toastSlideUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 10px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
     .todo-del-btn {
       width: 24px;
       height: 24px;
@@ -1630,6 +1667,15 @@
       <span id="todoCountBadge" class="dock-count-dot hidden">0</span>
     </button>
   </nav>
+
+  <!-- AI 定制完成后的底部轻反馈浮条 -->
+  <div id="aiResultToast" class="ai-result-toast hidden no-print" role="status" aria-live="polite">
+    <span id="aiToastText" class="text-[12.5px] leading-snug text-[#332C27] flex-1 min-w-0"></span>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="aiToastUndoBtn" type="button" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold bg-[#FAF5EE] text-[#6B5F56] hover:bg-[#F2EAE0] transition-colors cursor-pointer">撤回</button>
+      <button id="aiToastEditBtn" type="button" class="px-2.5 py-1 rounded-full text-[11.5px] font-semibold hover:opacity-85 transition-opacity cursor-pointer" style="background-color:var(--now-pill-bg);color:var(--now-pill-ink);">继续改</button>
+    </div>
+  </div>
 
   <!-- AI 一句话定制日程模态弹窗 -->
   <div id="aiCustomizeModal" class="prompt-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="aiCustomizeTitle">
@@ -3498,6 +3544,52 @@
           if (aiCustomizeInput) aiCustomizeInput.focus();
         }
 
+        const aiResultToast = document.getElementById("aiResultToast");
+        const aiToastText = document.getElementById("aiToastText");
+        const aiToastUndoBtn = document.getElementById("aiToastUndoBtn");
+        const aiToastEditBtn = document.getElementById("aiToastEditBtn");
+        let aiToastTimer = null;
+
+        function hideAiToast() {
+          clearTimeout(aiToastTimer);
+          if (aiResultToast) aiResultToast.classList.add("hidden");
+        }
+
+        function showAiToast(text, allowUndo) {
+          if (!aiResultToast || !aiToastText) return;
+          aiToastText.textContent = text;
+          if (aiToastUndoBtn) aiToastUndoBtn.classList.toggle("hidden", !allowUndo);
+          aiResultToast.classList.remove("hidden");
+          clearTimeout(aiToastTimer);
+          aiToastTimer = setTimeout(hideAiToast, 8500);
+        }
+
+        function performUndoAiCustomize() {
+          if (!lastAiUndoSnapshot) return;
+          const snap = lastAiUndoSnapshot;
+          lastAiUndoSnapshot = null;
+          if (!state.templates || typeof state.templates !== "object") {
+            state.templates = { weekday: null, weekend: null };
+          }
+          state.templates[snap.tplKey] = snap.slots;
+          state.batteryModes = snap.batteryModes;
+          state.wakeTime = snap.wakeTime;
+          state.sleepTime = snap.sleepTime;
+          syncScheduleWithSleepTimes(false);
+          saveState({ immediate: true });
+          renderTimeline();
+          if (aiCustomizeFeedback) aiCustomizeFeedback.classList.add("hidden");
+          showAiToast("已撤回刚刚的 AI 日程修改", false);
+        }
+
+        if (aiToastUndoBtn) aiToastUndoBtn.addEventListener("click", performUndoAiCustomize);
+        if (aiToastEditBtn) {
+          aiToastEditBtn.addEventListener("click", () => {
+            hideAiToast();
+            openAiCustomizeModal();
+          });
+        }
+
         async function runAiScheduleCustomize() {
           if (isCustomizingSchedule || !aiCustomizeInput) return;
           const instruction = aiCustomizeInput.value.trim().slice(0, 400);
@@ -3573,9 +3665,11 @@
             saveState({ immediate: true });
             renderTimeline();
 
-            aiCustomizeInput.value = "";
-            if (aiCustomizeSummaryText) aiCustomizeSummaryText.textContent = `✓ ${data.summary || "已按你的想法更新日程"}`;
+            const summaryMsg = `✓ ${data.summary || "已按你的想法更新日程"}`;
+            if (aiCustomizeSummaryText) aiCustomizeSummaryText.textContent = summaryMsg;
             if (aiCustomizeFeedback) aiCustomizeFeedback.classList.remove("hidden");
+            closeAiCustomizeModal();
+            showAiToast(summaryMsg, true);
           } catch (err) {
             aiCustomizeError.textContent = err && err.name === "AbortError"
               ? "请求超时了，请稍后再试一次。"
@@ -3624,22 +3718,7 @@
           });
         }
         if (undoAiCustomizeBtn) {
-          undoAiCustomizeBtn.addEventListener("click", () => {
-            if (!lastAiUndoSnapshot) return;
-            const snap = lastAiUndoSnapshot;
-            lastAiUndoSnapshot = null;
-            if (!state.templates || typeof state.templates !== "object") {
-              state.templates = { weekday: null, weekend: null };
-            }
-            state.templates[snap.tplKey] = snap.slots;
-            state.batteryModes = snap.batteryModes;
-            state.wakeTime = snap.wakeTime;
-            state.sleepTime = snap.sleepTime;
-            syncScheduleWithSleepTimes(false);
-            saveState({ immediate: true });
-            renderTimeline();
-            if (aiCustomizeFeedback) aiCustomizeFeedback.classList.add("hidden");
-          });
+          undoAiCustomizeBtn.addEventListener("click", performUndoAiCustomize);
         }
 
         let restoreArmedTimer = null;
@@ -3675,8 +3754,8 @@
             syncScheduleWithSleepTimes(false);
             saveState({ immediate: true });
             renderTimeline();
-            if (aiCustomizeSummaryText) aiCustomizeSummaryText.textContent = "已恢复默认日程模板。";
-            if (aiCustomizeFeedback) aiCustomizeFeedback.classList.remove("hidden");
+            closeAiCustomizeModal();
+            showAiToast("已恢复默认日程模板", false);
           });
         }
 
