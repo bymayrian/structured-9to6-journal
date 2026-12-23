@@ -1652,18 +1652,27 @@
         </button>
       </div>
 
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span class="text-[11.5px] font-medium text-[#756A61]">改好下方模板里的数字或诉求，直接让 AI 重排</span>
+        <button id="clearAiInputBtn" type="button" class="text-[11px] font-medium text-[#9A8E84] hover:text-[#473E38] transition-colors cursor-pointer">清空</button>
+      </div>
+
       <textarea
         id="aiCustomizeInput"
         maxlength="400"
         class="prompt-textarea"
-        placeholder="用一句话告诉我你想怎么调，AI 会帮你排好时间、图标、配色和重点块，例如：&#10;「改成早 10 晚 7，中午 12 点休 1 小时，晚上加 45 分钟运动」"
+        style="min-height:132px;"
+        placeholder="可以直接按模板改数字，也可以随手写一句微调要求..."
       ></textarea>
 
-      <div id="aiSuggestionRow" class="flex flex-wrap gap-1.5 mt-2.5">
-        <button type="button" class="ai-chip-btn" data-ai-idea="改成早 10 晚 7 上下班，中午 12 点午休 1 小时，其他作息顺延">早 10 晚 7 节奏</button>
-        <button type="button" class="ai-chip-btn" data-ai-idea="在晚上加上 45 分钟运动或散步时段，保留晚间专注和离屏拐点">晚上加 45m 运动</button>
-        <button type="button" class="ai-chip-btn" data-ai-idea="把进门换挡里的疲惫模式改成出门散步听播客 20 分钟">改疲惫模式文案</button>
-        <button type="button" class="ai-chip-btn" data-ai-idea="整体改得更松弛，减少碎块，把下午改成 2 个更从容的大块">更松弛大块排期</button>
+      <div class="mt-2.5">
+        <span class="block text-[11px] font-medium text-[#8A7E74] mb-1.5">快捷套用场景模板</span>
+        <div id="aiSuggestionRow" class="flex flex-wrap gap-1.5">
+          <button type="button" class="ai-chip-btn" data-ai-tpl="standard">💼 朝九晚六模板</button>
+          <button type="button" class="ai-chip-btn" data-ai-tpl="tenToSeven">🕙 朝十晚七 + 运动</button>
+          <button type="button" class="ai-chip-btn" data-ai-tpl="sprint">📚 下班备考 / 冲刺</button>
+          <button type="button" class="ai-chip-btn" data-ai-tpl="wfh">🌿 居家 / 自由办公</button>
+        </div>
       </div>
 
       <div id="aiCustomizeFeedback" class="hidden mt-3 px-3 py-2.5 rounded-2xl text-[12px] leading-relaxed flex items-start justify-between gap-2" style="background-color:var(--now-pill-bg);color:var(--coral-ink);">
@@ -3409,6 +3418,7 @@
         // ========= AI 一句话定制日程 & API Key 设置 =========
         const aiCustomizeModal = document.getElementById("aiCustomizeModal");
         const aiCustomizeInput = document.getElementById("aiCustomizeInput");
+        const clearAiInputBtn = document.getElementById("clearAiInputBtn");
         const aiSuggestionRow = document.getElementById("aiSuggestionRow");
         const aiCustomizeFeedback = document.getElementById("aiCustomizeFeedback");
         const aiCustomizeSummaryText = document.getElementById("aiCustomizeSummaryText");
@@ -3421,6 +3431,51 @@
 
         let lastAiUndoSnapshot = null;
         let isCustomizingSchedule = false;
+
+        function buildAiPromptTemplate(presetKey) {
+          const wake = state.wakeTime || "07:30";
+          const sleep = state.sleepTime || "00:00";
+          const isWeekend = getActiveTemplateKey() === "weekend";
+
+          if (presetKey === "tenToSeven") {
+            return [
+              `【我的作息】起床 08:30 ｜ 睡觉 ${sleep}`,
+              "【工作时间】上班 10:00–19:00 ｜ 午休 12:00–13:30",
+              "【晚间安排】20:00 运动 45 分钟，21:00 后留 1 小时个人专注",
+              "【偏好】保留进门换挡三档电量和睡前离屏拐点"
+            ].join("\n");
+          }
+          if (presetKey === "sprint") {
+            return [
+              `【我的作息】起床 ${wake} ｜ 睡觉 23:30`,
+              "【工作时间】上班 09:00–18:00 ｜ 午休 11:30–13:00",
+              "【重点诉求】下班后 19:30–21:30 设为 2 小时备考/面试深度学习块",
+              "【偏好】进门换挡保留三档电量，22:50 准时离屏不熬夜"
+            ].join("\n");
+          }
+          if (presetKey === "wfh") {
+            return [
+              `【我的作息】起床 08:30 ｜ 睡觉 ${sleep}`,
+              "【专注时段】上午 09:30–12:00 深度创作 ｜ 下午 14:30–17:30 轻协作与推进",
+              "【午间与晚间】12:00–14:30 慢午饭+午休散步；18:00 后彻底下班不碰工作",
+              "【偏好】节奏松弛大块，减少碎时段，保留睡前离屏拐点"
+            ].join("\n");
+          }
+          if (isWeekend && presetKey !== "standard") {
+            return [
+              `【我的作息】起床 09:00 ｜ 睡觉 ${sleep}`,
+              "【白天安排】上午 2 小时个人充电（看书/整理），下午出门散步或咖啡馆",
+              "【晚间节奏】18:00 后慢生活、追剧护肤，睡前 40 分钟离屏",
+              "【偏好】松弛不赶时间，保留 3 个重点高亮块即可"
+            ].join("\n");
+          }
+          return [
+            `【我的作息】起床 ${wake} ｜ 睡觉 ${sleep}`,
+            "【工作时间】上班 09:00–18:00 ｜ 午休 11:30–13:00",
+            "【重点诉求】保留上午深度块、下班三档电量、晚间纯净窗口与睡前离屏",
+            "【补充调整】在这里写你想加减的事项（如：晚上加 40 分钟运动）"
+          ].join("\n");
+        }
 
         function closeAiCustomizeModal() {
           if (aiCustomizeModal) aiCustomizeModal.classList.add("hidden");
@@ -3436,6 +3491,9 @@
           closeApiKeyModal();
           updateTemplateSwitcherUI();
           if (aiCustomizeError) aiCustomizeError.classList.add("hidden");
+          if (aiCustomizeInput && !aiCustomizeInput.value.trim()) {
+            aiCustomizeInput.value = buildAiPromptTemplate("auto");
+          }
           aiCustomizeModal.classList.remove("hidden");
           if (aiCustomizeInput) aiCustomizeInput.focus();
         }
@@ -3550,11 +3608,18 @@
             }
           });
         }
+        if (clearAiInputBtn) {
+          clearAiInputBtn.addEventListener("click", () => {
+            if (!aiCustomizeInput) return;
+            aiCustomizeInput.value = "";
+            aiCustomizeInput.focus();
+          });
+        }
         if (aiSuggestionRow) {
           aiSuggestionRow.addEventListener("click", (e) => {
-            const chip = e.target.closest("[data-ai-idea]");
+            const chip = e.target.closest("[data-ai-tpl]");
             if (!chip || !aiCustomizeInput) return;
-            aiCustomizeInput.value = chip.dataset.aiIdea;
+            aiCustomizeInput.value = buildAiPromptTemplate(chip.dataset.aiTpl);
             aiCustomizeInput.focus();
           });
         }
